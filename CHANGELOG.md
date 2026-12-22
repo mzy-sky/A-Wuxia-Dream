@@ -7,6 +7,7 @@
 - 联机大厅等级限制：双方修炼等级差 ≤ 1 级，加入与开局双重校验。
 - 新增三骰面板 `lan_dice_panel.gd`；房间/大厅/帮助/README/契约与测试全面更新。
 - 测试：战斗 633 + 扩展 84 + 周目 328 + LAN 协议 222 + UI 64 + 扩展 UI 34 + clicktest 16 + LAN UI 38 + 导出成品 64 = 1483 条。
+- 新增生动版游戏介绍 [docs/INTRODUCTION.md](docs/INTRODUCTION.md) 与 1440×360 封面 `docs/cover_1440x360.png`。
 - 详见 [docs/V2.0_NOTES.md](docs/V2.0_NOTES.md) 与 [docs/RELEASE_NOTES_v2.0.0.md](docs/RELEASE_NOTES_v2.0.0.md)。
 
 ## v1.1.0「江湖万象」— 2026-12-23

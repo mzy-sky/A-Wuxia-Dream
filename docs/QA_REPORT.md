@@ -17,7 +17,7 @@
 | G | 真实鼠标事件路径（`--qa=clicktest`） | **16 PASS / 0 FAIL** |
 | H | 双进程局域网 UI 联机（`--qa=lanhost` / `--qa=lanclient`，含三骰面板与 loadout） | host **18** + client **20** = **38 PASS / 0 FAIL** |
 | I | 导出成品 `build/一个武侠梦.exe -- --qa=smoke`（v2.0.0） | **64 PASS / 0 FAIL** |
-| J | 视觉验收 | 40 张 1280×720 截图；新增 `38_lan_dice_v2.png`、`39_lan_room_v2.png`、`40_lan_battle_v2.png` |
+| J | 视觉验收 | 40 张 1280×720 截图；新增 `38_lan_dice_v2.png`、`39_lan_room_v2.png`、`40_lan_battle_v2.png`；另生成 1440×360 封面 `docs/cover_1440x360.png` |
 | K | Android APK v2.0.0 静态验证 | 通过：v2+v3 签名、zipalign 4 通过、versionName 2.0.0 / versionCode 3、arm64；**未在设备启动** |
 
 **合计 1483 条自动断言/检查**：A 633 + B 84 + C 328 + D 222 + E 64 + F 34 + G 16 + H 38 + I 64 = **1483**；另有 J 视觉验收与 K 的 APK 静态校验。
