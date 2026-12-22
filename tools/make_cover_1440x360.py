@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the README/cover banner for A Wuxia Dream (1440 x 360)."""
+"""Generate the centered 1440 x 360 cover for A Wuxia Dream."""
 
 from __future__ import annotations
 
@@ -13,14 +13,15 @@ W, H = 1440, 360
 
 FONT_CALLI = ROOT / "assets" / "fonts" / "MaShanZheng.ttf"
 FONT_PIXEL = ROOT / "assets" / "fonts" / "FusionPixel12.ttf"
-TITLE_BG = ROOT / "assets" / "art" / "backgrounds" / "title.png"
+LAN_BG = ROOT / "assets" / "art" / "backgrounds" / "lan.png"
+EMBLEM = ROOT / "assets" / "art" / "ui" / "brand" / "emblem.png"
 
 GOLD_TOP = (250, 228, 168)
-GOLD_BOTTOM = (201, 153, 76)
-PARCHMENT = (236, 225, 202)
-MIST = (176, 190, 183)
-JADE = (148, 207, 187)
-DIM = (128, 136, 132)
+GOLD_BOTTOM = (203, 156, 80)
+GOLD = (216, 182, 111, 255)
+PARCHMENT = (237, 225, 200, 255)
+MIST = (190, 202, 193, 255)
+DIM = (142, 150, 143, 255)
 
 
 def font(path: Path, size: int) -> ImageFont.FreeTypeFont:
@@ -30,142 +31,84 @@ def font(path: Path, size: int) -> ImageFont.FreeTypeFont:
 def vgrad(size: tuple[int, int], top: tuple[int, int, int], bottom: tuple[int, int, int]) -> Image.Image:
     w, h = size
     im = Image.new("RGB", (w, h))
+    d = ImageDraw.Draw(im)
     for y in range(h):
         t = y / max(1, h - 1)
-        c = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3))
-        ImageDraw.Draw(im).line([(0, y), (w, y)], fill=c)
+        d.line([(0, y), (w, y)], fill=tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3)))
     return im
-
-
-def text_bbox(text: str, f: ImageFont.FreeTypeFont) -> tuple[int, int, int, int]:
-    return f.getbbox(text)
-
-
-def paste_text(base: Image.Image, xy: tuple[int, int], text: str, f: ImageFont.FreeTypeFont,
-               fill: tuple[int, int, int] | tuple[int, int, int, int],
-               stroke: int = 0, stroke_fill: tuple[int, int, int, int] = (5, 8, 12, 230)) -> None:
-    d = ImageDraw.Draw(base)
-    bb = text_bbox(text, f)
-    x, y = xy[0] - bb[0], xy[1] - bb[1]
-    if stroke:
-        d.text((x, y), text, font=f, fill=fill, stroke_width=stroke, stroke_fill=stroke_fill)
-    else:
-        d.text((x, y), text, font=f, fill=fill)
 
 
 def paste_gradient_text(base: Image.Image, xy: tuple[int, int], text: str, f: ImageFont.FreeTypeFont,
                         top: tuple[int, int, int] = GOLD_TOP, bottom: tuple[int, int, int] = GOLD_BOTTOM,
                         stroke: int = 3) -> tuple[int, int]:
-    bb = text_bbox(text, f)
+    bb = f.getbbox(text)
     w, h = bb[2] - bb[0], bb[3] - bb[1]
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).text((-bb[0], -bb[1]), text, font=f, fill=255)
     layer = vgrad((w, h), top, bottom).convert("RGBA")
     layer.putalpha(mask)
     if stroke:
-        shadow = Image.new("RGBA", (w + stroke * 2 + 8, h + stroke * 2 + 8), (0, 0, 0, 0))
-        shmask = Image.new("L", (w + stroke * 2 + 8, h + stroke * 2 + 8), 0)
-        ImageDraw.Draw(shmask).text((stroke + 4 - bb[0], stroke + 4 - bb[1]), text, font=f, fill=255, stroke_width=stroke, stroke_fill=255)
+        pad = stroke + 6
+        shmask = Image.new("L", (w + pad * 2, h + pad * 2), 0)
+        ImageDraw.Draw(shmask).text((pad - bb[0], pad - bb[1]), text, font=f, fill=255, stroke_width=stroke, stroke_fill=255)
         shmask = shmask.filter(ImageFilter.GaussianBlur(1.6))
+        shadow = Image.new("RGBA", shmask.size, (0, 0, 0, 0))
         shadow.putalpha(shmask.point(lambda p: int(p * 0.78)))
-        base.alpha_composite(shadow, (xy[0] - stroke - 4, xy[1] - stroke - 2))
+        base.alpha_composite(shadow, (xy[0] - pad, xy[1] - pad + 2))
     base.alpha_composite(layer, xy)
     return w, h
 
 
-def paste_icon(base: Image.Image, name: str, xy: tuple[int, int], size: int = 28) -> None:
-    ic = Image.open(ROOT / "assets" / "art" / "ui" / (name + ".png")).convert("RGBA")
-    ic = ic.resize((size, size), Image.Resampling.LANCZOS)
-    base.alpha_composite(ic, xy)
-
-
-def chip(base: Image.Image, x: int, y: int, icon: str, text: str, fname: str, color: tuple[int, int, int], bg_alpha: int = 112) -> int:
-    f = font(FONT_PIXEL if fname == "pixel" else FONT_CALLI, 19 if fname == "pixel" else 27)
-    tw = int(f.getlength(text))
-    w = 34 + tw + 14
-    d = ImageDraw.Draw(base)
-    d.rounded_rectangle([x, y, x + w, y + 32], radius=6, fill=(8, 18, 23, bg_alpha), outline=(92, 77, 45, 210), width=1)
-    paste_icon(base, icon, (x + 5, y + 2), 28)
-    paste_text(base, (x + 39, y + 7), text, f, color)
-    return w
+def centered_text(draw: ImageDraw.ImageDraw, y: int, text: str, f: ImageFont.FreeTypeFont,
+                  fill: tuple[int, int, int, int], stroke: int = 0,
+                  stroke_fill: tuple[int, int, int, int] = (5, 8, 12, 230)) -> tuple[int, int, int, int]:
+    bb = f.getbbox(text)
+    w = bb[2] - bb[0]
+    x = (W - w) // 2 - bb[0]
+    draw.text((x, y - bb[1]), text, font=f, fill=fill, stroke_width=stroke, stroke_fill=stroke_fill)
+    return (x + bb[0], y, w, bb[3] - bb[1])
 
 
 def build() -> Image.Image:
-    title = Image.open(TITLE_BG).convert("RGB")
-    # Left: original star-field alone. Right: full title art at half scale (full moon + swordsman).
-    base = Image.new("RGBA", (W, H), (8, 11, 17, 255))
-    base.alpha_composite(title.crop((0, 0, 800, 360)).convert("RGBA"), (0, 0))
-    art = title.resize((640, 360), Image.Resampling.LANCZOS).convert("RGBA")
-    # Fade the art into the left sky over its first 150px.
-    mask = Image.new("L", (640, 1), 255)
-    for x in range(0, 240):
-        t = x / 239.0
-        s = t * t * (3 - 2 * t)
-        mask.putpixel((x, 0), int(255 * s))
-    mask = mask.resize((640, 360))
-    art.putalpha(Image.composite(art.getchannel("A"), Image.new("L", (640, 360), 0), mask))
-    base.alpha_composite(art, (800, 0))
+    # The LAN courtyard is already a symmetrical, centred face-off: moon above, two swords below.
+    # Scale it to width and take the band that shows the full moon and both silhouettes.
+    bg = Image.open(LAN_BG).convert("RGB").resize((W, 810), Image.Resampling.LANCZOS).crop((0, 150, W, 510)).convert("RGBA")
 
-    # Readability shade over the left copy block.
+    # Darken the art so the centred lettering reads clearly; darker near the footer.
     shade = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sd = ImageDraw.Draw(shade)
-    for x in range(0, 900):
-        t = x / 900.0
-        a = int(120 * ((1 - t) ** 1.6))
-        sd.line([(x, 0), (x, H)], fill=(3, 7, 10, a))
-    for y in range(250, H):
-        a = int(70 * ((y - 250) / 110.0) ** 1.5)
-        sd.line([(0, y), (W, y)], fill=(2, 5, 8, a))
-    base.alpha_composite(shade)
+    for y in range(H):
+        t = max(0.0, (y - 245) / 115.0)
+        a = int(118 + 25 * (y / H) + 90 * t ** 1.5)
+        sd.line([(0, y), (W, y)], fill=(3, 7, 10, min(235, a)))
+    bg.alpha_composite(shade)
+    d = ImageDraw.Draw(bg)
 
-    # Brand emblem.
-    emblem = Image.open(ROOT / "assets" / "art" / "ui" / "brand" / "emblem.png").convert("RGBA")
-    emblem = emblem.resize((62, 62), Image.Resampling.LANCZOS)
-    base.alpha_composite(emblem, (38, 18))
+    # Top brand row: emblem + wordmark, centred as a single row.
+    f_eye = font(FONT_PIXEL, 18)
+    eye_text = "WUXIA DREAM  ·  原创像素武侠卡牌对战  ·  v2.0.0 三骰同袍"
+    tw = int(f_eye.getlength(eye_text))
+    icon = Image.open(EMBLEM).convert("RGBA").resize((38, 38), Image.Resampling.LANCZOS)
+    gap = 12
+    start_x = (W - (38 + gap + tw)) // 2
+    bg.alpha_composite(icon, (start_x, 14))
+    d.text((start_x + 38 + gap, 22), eye_text, font=f_eye, fill=GOLD, stroke_width=1, stroke_fill=(4, 7, 10, 230))
 
-    # Eyebrow.
-    f_eye = font(FONT_PIXEL, 20)
-    f_eye2 = font(FONT_PIXEL, 16)
-    paste_text(base, (112, 25), "WUXIA DREAM", f_eye, (212, 179, 108, 255))
-    paste_text(base, (112, 49), "原创像素武侠卡牌对战  ·  v2.0.0 三骰同袍", f_eye2, MIST)
-    # thin rule under eyebrow
-    ImageDraw.Draw(base).line([(112, 75), (724, 75)], fill=(101, 83, 48, 220), width=1)
+    # Centred calligraphy title.
+    f_title = font(FONT_CALLI, 118)
+    bb = f_title.getbbox("一个武侠梦")
+    tw_title = bb[2] - bb[0]
+    paste_gradient_text(bg, ((W - tw_title) // 2, 55), "一个武侠梦", f_title)
+    d = ImageDraw.Draw(bg)
 
-    # Big calligraphy title.
-    f_title = font(FONT_CALLI, 126)
-    paste_gradient_text(base, (40, 70), "一个武侠梦", f_title)
+    # Centred tagline + feature facts.
+    centered_text(d, 181, "一纸江湖，半盏浮生。  剑、丹、符，不过一场不愿醒的梦。", font(FONT_PIXEL, 21), PARCHMENT, 2)
+    centered_text(d, 224, "三骰同袍 · 局域网联机   |   36 张武学卡牌  ·  3 位命格  ·  6 大悬赏  ·  12 级修炼  ·  45 条奇遇", font(FONT_PIXEL, 18), MIST, 2)
+    centered_text(d, 263, "丹道 · 穴窍 · 百炼工坊 · 江湖商肆 · 每周四秘境 · 无上限周目", font(FONT_PIXEL, 17), (196, 175, 124, 255), 2)
 
-    # Ink-seal: three dice company.
-    sd2 = ImageDraw.Draw(base)
-    sd2.rounded_rectangle([670, 91, 730, 172], radius=5, fill=(105, 27, 22, 238), outline=(214, 174, 100, 230), width=2)
-    f_seal = font(FONT_CALLI, 28)
-    paste_text(base, (682, 97), "三骰", f_seal, (246, 223, 171, 255))
-    paste_text(base, (682, 130), "同袍", f_seal, (246, 223, 171, 255))
-
-    # Tagline.
-    f_tag = font(FONT_CALLI, 29)
-    paste_text(base, (46, 186), "一纸江湖，半盏浮生。", f_tag, (233, 214, 173, 255))
-    f_sub = font(FONT_PIXEL, 20)
-    paste_text(base, (46, 228), "剑、丹、符，不过一场不愿醒的梦。", f_sub, (203, 190, 161, 255))
-
-    # Feature chips.
-    f_chip = font(FONT_PIXEL, 18)
-    d = ImageDraw.Draw(base)
-    # gold hairline + one-line feature facts
-    d.line([(46, 261), (728, 261)], fill=(94, 78, 47, 200), width=1)
-    y = 270
-    paste_icon(base, "dice", (46, y), 30)
-    paste_text(base, (80, y + 5), "三骰同袍 · 局域网联机", f_chip, (244, 220, 165, 255))
-    paste_text(base, (330, y + 5), "｜  36 张武学卡牌  ·  3 位命格", f_chip, MIST)
-    y2 = 304
-    paste_icon(base, "scroll", (46, y2), 28)
-    paste_text(base, (80, y2 + 4), "45 条江湖奇遇 · 12 级修炼 · 6 大悬赏", f_chip, MIST)
-    paste_text(base, (436, y2 + 4), "·  丹道 / 神兵 / 秘境 / 周目", f_chip, (180, 159, 99, 255))
-
-    # Bottom-left version credit.
-    f_foot = font(FONT_PIXEL, 15)
-    paste_text(base, (46, 338), "WUXIA DREAM  ·  WINDOWS / ANDROID  ·  GODOT 4.8  ·  MIT 开源", f_foot, DIM)
-    return base.convert("RGB")
+    # Footer.
+    centered_text(d, 319, "WUXIA DREAM  ·  v2.0.0  ·  WINDOWS / ANDROID  ·  GODOT 4.8  ·  MIT 开源", font(FONT_PIXEL, 15), (166, 172, 160, 255), 1)
+    return bg.convert("RGB")
 
 
 def main() -> None:
