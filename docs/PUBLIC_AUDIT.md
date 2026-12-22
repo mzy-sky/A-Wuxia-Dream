@@ -82,7 +82,7 @@ Scope: current working tree only (no Git history, release assets, or binary meta
 [PASS] Required files: 23/23 present
 [PASS] Forbidden sensitive files and signing directory: none found
 [PASS] export_presets.cfg keystore settings: all 6 present and blank
-[PASS] Text content scan: 383 text files checked, no findings
+[PASS] Text content scan: 385 text files checked, no findings
   note: 1 email match(es) in assets/fonts/licenses/ are allowlisted upstream font copyright notices
 
 PASS: public repository hygiene check passed (exit 0).

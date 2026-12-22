@@ -9,6 +9,8 @@
 [![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478cbf)](https://godotengine.org)
 [![CI](https://github.com/mzy-sky/A-Wuxia-Dream/actions/workflows/ci.yml/badge.svg)](https://github.com/mzy-sky/A-Wuxia-Dream/actions/workflows/ci.yml)
 
+![《一个武侠梦》封面：红月下的孤剑侠客](docs/cover_1440x360.png)
+
 ![v1.1 江湖万象画面总览](screenshots/00_overview_v11.png)
 
 ![v2.0 同袍论剑 · 三骰定先手](screenshots/38_lan_dice_v2.png)
@@ -23,6 +25,14 @@
 - **四种战场**：单机 AI 悬赏 / 每周四 2D 横版秘境试炼 / 局域网「同袍论剑」双人房间（三骰定先手 · 携修行入局）。
 
 > **English:** *A Wuxia Dream* is an original 2D pixel-art wuxia deckbuilding roguelite for Windows and Android (Godot 4.8): 3 heroes, 36 cards, 6 bounty bosses, alchemy, cultivation, forging, a shop, weekly side-scrolling secret realms, 45 dialogue events, dice-rolled initiative and unlimited New Game+ cycles. Fully open source under MIT.
+
+## 入梦 · 一场不愿醒的江湖
+
+落雁镇的雨，总是在灯快燃尽的时候落下来。你推门进来，抖落肩上的水，把一柄旧剑靠在桌边。柜上压着一纸悬赏，酒壶还温着——江湖很大，而今晚，只够你翻开第一张牌。
+
+《一个武侠梦》是一部原创 2D 像素武侠卡牌对战游戏。三名命格、三十六张武学卡牌、六位悬赏、九处穴窍、四十五桩奇遇、五处只在周四开启的秘境，再加一条通向登仙的修炼长路和无尽的周目。**Windows 与 Android 双端同源，Godot 4.8 + GDScript，MIT 开源。**
+
+> 读完整的江湖故事：[**《一个武侠梦》· 一场不愿醒的江湖**](docs/INTRODUCTION.md)（含 1440×360 封面）。
 
 ### 开源与联动
 
@@ -277,6 +287,7 @@ GitHub Actions 的 `ci.yml` 在 Linux 无头环境运行：公开仓库安全扫
 
 ## 文档索引
 
+- [`docs/INTRODUCTION.md`](docs/INTRODUCTION.md) — 生动版游戏介绍 · 1440×360 封面 [`docs/cover_1440x360.png`](docs/cover_1440x360.png)
 - [`docs/CARD_LIST.md`](docs/CARD_LIST.md) — 36 张卡牌 + 13 丹药 + 12 药材 + 强敌视觉/内容清单
 - [`docs/CORE_NOTES.md`](docs/CORE_NOTES.md) — 战斗模型/事件表/精确口径（633 断言）
 - [`docs/NET_NOTES.md`](docs/NET_NOTES.md) — LAN 协议/信号/测试矩阵/双进程实测
