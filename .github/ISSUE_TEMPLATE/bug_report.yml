@@ -1,0 +1,132 @@
+name: Bug report
+description: Report a reproducible bug in the game, its assets, builds, or tooling.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+
+        Please search the existing issues first. For security vulnerabilities, do **not** use this form — follow the [security policy](https://github.com/mzy-sky/A-Wuxia-Dream/blob/main/SECURITY.md) and [report privately](https://github.com/mzy-sky/A-Wuxia-Dream/security/advisories/new).
+
+        Remove personal paths, usernames, access tokens, and other sensitive data from logs and screenshots before submitting.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight checks
+      options:
+        - label: I have searched the existing issues and this bug has not been reported yet.
+          required: true
+        - label: I have read the documentation and understand the expected behavior.
+          required: true
+        - label: This report does not contain a security vulnerability or sensitive information.
+          required: true
+        - label: I have removed personal paths, usernames, tokens, and other sensitive data from logs and screenshots.
+          required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: A clear and concise description of the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the exact steps or commands needed to reproduce the problem.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual-behavior
+    attributes:
+      label: Actual behavior
+      description: What happened instead? Paste the relevant error message or log if possible.
+      render: shell
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      description: Where did you encounter the bug?
+      options:
+        - Windows release build
+        - Android APK
+        - From source (Godot 4.8)
+        - Other / unsure
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+      description: The release tag, build, or commit you tested.
+      placeholder: e.g. v1.1.0, or main at abc1234
+    validations:
+      required: true
+
+  - type: input
+    id: godot-version
+    attributes:
+      label: Godot version
+      description: Only needed when running from source. Paste the exact output of `godot --version`.
+      placeholder: e.g. 4.8.stable.official
+    validations:
+      required: false
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and hardware
+      description: For Android, include the device model and Android version.
+      placeholder: e.g. Windows 11 24H2; or Pixel 8, Android 15
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      multiple: true
+      options:
+        - Battle, cards, or balance
+        - Alchemy, cultivation, equipment, or shop
+        - Secret realm, events, or New Game+
+        - LAN multiplayer (LAN 同袍论剑)
+        - UI, audio, or visual presentation
+        - Save data or settings
+        - Build, export, or packaging
+        - Documentation
+        - CI or tooling
+        - Other / unsure
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Sanitized logs, screenshots, related issues, or workarounds.
+    validations:
+      required: false

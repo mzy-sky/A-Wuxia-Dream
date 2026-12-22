@@ -1,0 +1,72 @@
+[
+  {
+    "layer": "dizi",
+    "share_db": -5.9,
+    "rms_dbfs": -24.6
+  },
+  {
+    "layer": "drone",
+    "share_db": -8.8,
+    "rms_dbfs": -27.5
+  },
+  {
+    "layer": "wind",
+    "share_db": -9.6,
+    "rms_dbfs": -28.4
+  },
+  {
+    "layer": "pad",
+    "share_db": -10.3,
+    "rms_dbfs": -29.0
+  },
+  {
+    "layer": "zheng_bass",
+    "share_db": -10.4,
+    "rms_dbfs": -29.1
+  },
+  {
+    "layer": "zheng_arp",
+    "share_db": -10.9,
+    "rms_dbfs": -29.7
+  },
+  {
+    "layer": "chime",
+    "share_db": -12.4,
+    "rms_dbfs": -31.2
+  },
+  {
+    "layer": "chip_arp",
+    "share_db": -14.3,
+    "rms_dbfs": -33.0
+  },
+  {
+    "layer": "breath",
+    "share_db": -14.4,
+    "rms_dbfs": -33.2
+  },
+  {
+    "layer": "far_drum",
+    "share_db": -15.6,
+    "rms_dbfs": -34.4
+  },
+  {
+    "layer": "bowl",
+    "share_db": -16.0,
+    "rms_dbfs": -34.7
+  },
+  {
+    "layer": "guzheng_gliss",
+    "share_db": -16.8,
+    "rms_dbfs": -35.5
+  },
+  {
+    "layer": "air",
+    "share_db": -18.9,
+    "rms_dbfs": -37.7
+  },
+  {
+    "layer": "water_drop",
+    "share_db": -19.0,
+    "rms_dbfs": -37.7
+  }
+]

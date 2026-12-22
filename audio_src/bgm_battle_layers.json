@@ -1,0 +1,92 @@
+[
+  {
+    "layer": "xiao",
+    "share_db": -8.1,
+    "rms_dbfs": -24.3
+  },
+  {
+    "layer": "bass",
+    "share_db": -9.2,
+    "rms_dbfs": -25.3
+  },
+  {
+    "layer": "d_big",
+    "share_db": -9.3,
+    "rms_dbfs": -25.5
+  },
+  {
+    "layer": "chip_lead",
+    "share_db": -9.8,
+    "rms_dbfs": -26.0
+  },
+  {
+    "layer": "pipa_riff",
+    "share_db": -10.2,
+    "rms_dbfs": -26.3
+  },
+  {
+    "layer": "zheng_lead",
+    "share_db": -11.1,
+    "rms_dbfs": -27.2
+  },
+  {
+    "layer": "d_mid",
+    "share_db": -11.9,
+    "rms_dbfs": -28.1
+  },
+  {
+    "layer": "zheng_shadow",
+    "share_db": -13.3,
+    "rms_dbfs": -29.5
+  },
+  {
+    "layer": "chip_arp",
+    "share_db": -13.8,
+    "rms_dbfs": -29.9
+  },
+  {
+    "layer": "gong",
+    "share_db": -14.6,
+    "rms_dbfs": -30.8
+  },
+  {
+    "layer": "pad",
+    "share_db": -15.0,
+    "rms_dbfs": -31.2
+  },
+  {
+    "layer": "pipa_arp",
+    "share_db": -15.1,
+    "rms_dbfs": -31.3
+  },
+  {
+    "layer": "drone",
+    "share_db": -16.2,
+    "rms_dbfs": -32.4
+  },
+  {
+    "layer": "d_hi",
+    "share_db": -17.7,
+    "rms_dbfs": -33.9
+  },
+  {
+    "layer": "riser",
+    "share_db": -18.7,
+    "rms_dbfs": -34.9
+  },
+  {
+    "layer": "cymbal",
+    "share_db": -20.2,
+    "rms_dbfs": -36.4
+  },
+  {
+    "layer": "d_rim",
+    "share_db": -21.5,
+    "rms_dbfs": -37.7
+  },
+  {
+    "layer": "d_shaker",
+    "share_db": -22.1,
+    "rms_dbfs": -38.3
+  }
+]

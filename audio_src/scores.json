@@ -1,0 +1,1772 @@
+{
+  "title": "《一个武侠梦》原创配乐总谱摘要",
+  "note": "All melodies below are original, composed for this game from the five-tone scales shown. beats are in quarter-note units; '-' = rest. Notes A2/B2 etc are literal octaves.",
+  "source_of_truth": "tools/audio_gen.py",
+  "tracks": {
+    "bgm_title": {
+      "file": "assets/audio/bgm_title.wav",
+      "title_zh": "残月照孤鸿",
+      "bpm": 68,
+      "bars": 24,
+      "time_signature": "4/4",
+      "duration_s": 84.706,
+      "scale": [
+        "D",
+        "F",
+        "G",
+        "A",
+        "C"
+      ],
+      "token": "D 羽调五声",
+      "chord_progression": [
+        "D",
+        "D",
+        "F",
+        "G",
+        "D",
+        "F",
+        "C",
+        "D",
+        "D",
+        "F",
+        "G",
+        "D",
+        "F",
+        "C",
+        "D",
+        "A",
+        "F",
+        "C",
+        "G",
+        "D",
+        "D",
+        "F",
+        "C",
+        "D"
+      ],
+      "melodies": {
+        "A_xiao_bars_5_12": [
+          {
+            "note": "D4",
+            "beats": 2
+          },
+          {
+            "note": "F4",
+            "beats": 0.5
+          },
+          {
+            "note": "G4",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "C5",
+            "beats": 1.5
+          },
+          {
+            "note": "A4",
+            "beats": 0.5
+          },
+          {
+            "note": "G4",
+            "beats": 1
+          },
+          {
+            "note": "F4",
+            "beats": 1
+          },
+          {
+            "note": "G4",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 0.5
+          },
+          {
+            "note": "C5",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 1.5
+          },
+          {
+            "note": "C5",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "G4",
+            "beats": 0.5
+          },
+          {
+            "note": "F4",
+            "beats": 0.5
+          },
+          {
+            "note": "D4",
+            "beats": 2
+          },
+          {
+            "note": "D4",
+            "beats": 1
+          },
+          {
+            "note": "F4",
+            "beats": 0.5
+          },
+          {
+            "note": "G4",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "C5",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "C5",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 0.5
+          },
+          {
+            "note": "G4",
+            "beats": 1
+          },
+          {
+            "note": "F4",
+            "beats": 1
+          },
+          {
+            "note": "F4",
+            "beats": 0.5
+          },
+          {
+            "note": "G4",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "G4",
+            "beats": 0.5
+          },
+          {
+            "note": "F4",
+            "beats": 0.5
+          },
+          {
+            "note": "D4",
+            "beats": 1
+          },
+          {
+            "note": "D4",
+            "beats": 2.5
+          },
+          {
+            "note": "-",
+            "beats": 1.5
+          }
+        ],
+        "B_xiao_bars_13_20": [
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "C5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "F5",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "C5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "C5",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 0.5
+          },
+          {
+            "note": "G4",
+            "beats": 1
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "F4",
+            "beats": 0.5
+          },
+          {
+            "note": "G4",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "C5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "C5",
+            "beats": 1
+          },
+          {
+            "note": "A4",
+            "beats": 1.5
+          },
+          {
+            "note": "G4",
+            "beats": 0.5
+          },
+          {
+            "note": "F4",
+            "beats": 1
+          },
+          {
+            "note": "D4",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "F5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "C5",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 0.5
+          },
+          {
+            "note": "C5",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "C5",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "G4",
+            "beats": 0.5
+          },
+          {
+            "note": "F4",
+            "beats": 0.5
+          },
+          {
+            "note": "G4",
+            "beats": 1
+          },
+          {
+            "note": "A4",
+            "beats": 0.5
+          },
+          {
+            "note": "G4",
+            "beats": 0.5
+          },
+          {
+            "note": "F4",
+            "beats": 0.5
+          },
+          {
+            "note": "D4",
+            "beats": 0.5
+          },
+          {
+            "note": "F4",
+            "beats": 0.5
+          },
+          {
+            "note": "G4",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "C5",
+            "beats": 1
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "D4",
+            "beats": 2
+          }
+        ],
+        "A_outro_xiao_bars_21_24": [
+          {
+            "note": "D4",
+            "beats": 1.5
+          },
+          {
+            "note": "F4",
+            "beats": 0.5
+          },
+          {
+            "note": "G4",
+            "beats": 1
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "C5",
+            "beats": 1.5
+          },
+          {
+            "note": "A4",
+            "beats": 0.5
+          },
+          {
+            "note": "G4",
+            "beats": 1
+          },
+          {
+            "note": "F4",
+            "beats": 1
+          },
+          {
+            "note": "G4",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 0.5
+          },
+          {
+            "note": "C5",
+            "beats": 1
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "G4",
+            "beats": 1
+          },
+          {
+            "note": "F4",
+            "beats": 1
+          },
+          {
+            "note": "D4",
+            "beats": 2
+          },
+          {
+            "note": "-",
+            "beats": 1
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "intro",
+          "zh": "引子",
+          "bars": [
+            1,
+            4
+          ],
+          "beat0": 0.0,
+          "beat1": 16.0
+        },
+        {
+          "id": "A",
+          "zh": "A 主题",
+          "bars": [
+            5,
+            12
+          ],
+          "beat0": 16.0,
+          "beat1": 48.0
+        },
+        {
+          "id": "B",
+          "zh": "B 展开",
+          "bars": [
+            13,
+            20
+          ],
+          "beat0": 48.0,
+          "beat1": 80.0
+        },
+        {
+          "id": "A2",
+          "zh": "A 收束",
+          "bars": [
+            21,
+            24
+          ],
+          "beat0": 80.0,
+          "beat1": 96.0
+        }
+      ],
+      "seed": 20261316
+    },
+    "bgm_battle": {
+      "file": "assets/audio/bgm_battle.wav",
+      "title_zh": "寒刃惊鸿",
+      "bpm": 128,
+      "bars": 36,
+      "time_signature": "4/4",
+      "duration_s": 67.5,
+      "scale": [
+        "E",
+        "G",
+        "A",
+        "B",
+        "D"
+      ],
+      "token": "E 羽调五声",
+      "chord_progression": [
+        "E",
+        "E",
+        "E",
+        "E",
+        "E",
+        "E",
+        "G",
+        "A",
+        "E",
+        "E",
+        "D",
+        "E",
+        "E",
+        "G",
+        "A",
+        "B",
+        "E",
+        "D",
+        "A",
+        "E",
+        "D",
+        "D",
+        "G",
+        "G",
+        "B",
+        "B",
+        "A",
+        "A",
+        "E",
+        "E",
+        "D",
+        "D",
+        "E",
+        "E",
+        "G",
+        "A"
+      ],
+      "melodies": {
+        "A_guzheng_bars_5_12": [
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.25
+          },
+          {
+            "note": "A5",
+            "beats": 0.25
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 0.5
+          },
+          {
+            "note": "B5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 1
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "-",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.25
+          },
+          {
+            "note": "D5",
+            "beats": 0.25
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 0.5
+          },
+          {
+            "note": "B5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.75
+          },
+          {
+            "note": "D5",
+            "beats": 0.25
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "-",
+            "beats": 2
+          }
+        ],
+        "A2_chip_bars_13_20": [
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.25
+          },
+          {
+            "note": "A5",
+            "beats": 0.25
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 0.5
+          },
+          {
+            "note": "B5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 1
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "-",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.25
+          },
+          {
+            "note": "D5",
+            "beats": 0.25
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 0.5
+          },
+          {
+            "note": "B5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.75
+          },
+          {
+            "note": "D5",
+            "beats": 0.25
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "-",
+            "beats": 2
+          }
+        ],
+        "B_xiao_bars_21_28": [
+          {
+            "note": "D5",
+            "beats": 1.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 1
+          },
+          {
+            "note": "A5",
+            "beats": 1
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 1
+          },
+          {
+            "note": "G5",
+            "beats": 1.5
+          },
+          {
+            "note": "A5",
+            "beats": 0.5
+          },
+          {
+            "note": "B5",
+            "beats": 1
+          },
+          {
+            "note": "A5",
+            "beats": 1
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 1
+          },
+          {
+            "note": "B4",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 1
+          },
+          {
+            "note": "A5",
+            "beats": 1
+          },
+          {
+            "note": "B5",
+            "beats": 1
+          },
+          {
+            "note": "A5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "A5",
+            "beats": 1
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "E5",
+            "beats": 1
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "B4",
+            "beats": 1
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          }
+        ],
+        "finale_chip_bars_33_36": [
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.25
+          },
+          {
+            "note": "A5",
+            "beats": 0.25
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 0.5
+          },
+          {
+            "note": "B5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 1
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "-",
+            "beats": 0.5
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "intro",
+          "zh": "引子",
+          "bars": [
+            1,
+            4
+          ],
+          "beat0": 0.0,
+          "beat1": 16.0
+        },
+        {
+          "id": "A",
+          "zh": "A 主题",
+          "bars": [
+            5,
+            12
+          ],
+          "beat0": 16.0,
+          "beat1": 48.0
+        },
+        {
+          "id": "A2",
+          "zh": "A 再起",
+          "bars": [
+            13,
+            20
+          ],
+          "beat0": 48.0,
+          "beat1": 80.0
+        },
+        {
+          "id": "B",
+          "zh": "B 箫引",
+          "bars": [
+            21,
+            28
+          ],
+          "beat0": 80.0,
+          "beat1": 112.0
+        },
+        {
+          "id": "bridge",
+          "zh": "过门",
+          "bars": [
+            29,
+            32
+          ],
+          "beat0": 112.0,
+          "beat1": 128.0
+        },
+        {
+          "id": "finale",
+          "zh": "终段",
+          "bars": [
+            33,
+            36
+          ],
+          "beat0": 128.0,
+          "beat1": 144.0
+        }
+      ],
+      "seed": 20261416
+    },
+    "bgm_sanctum": {
+      "file": "assets/audio/bgm_sanctum.wav",
+      "title_zh": "云顶吐纳",
+      "bpm": 70,
+      "bars": 20,
+      "time_signature": "4/4",
+      "duration_s": 68.571,
+      "scale": [
+        "G",
+        "A",
+        "B",
+        "D",
+        "E"
+      ],
+      "token": "G 宫调五声",
+      "chord_progression": [
+        "G",
+        "G",
+        "E",
+        "D",
+        "G",
+        "D",
+        "G",
+        "E",
+        "G",
+        "E",
+        "G",
+        "D",
+        "G",
+        "E",
+        "G",
+        "D",
+        "G",
+        "D",
+        "G",
+        "E"
+      ],
+      "melodies": {
+        "A_dizi_bars_5_12": [
+          {
+            "note": "D5",
+            "beats": 1.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "B4",
+            "beats": 1
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "G4",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "B4",
+            "beats": 1
+          },
+          {
+            "note": "A4",
+            "beats": 1.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "G4",
+            "beats": 2
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 1
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "B4",
+            "beats": 1
+          },
+          {
+            "note": "G4",
+            "beats": 2
+          }
+        ],
+        "B_dizi_bars_13_16": [
+          {
+            "note": "G5",
+            "beats": 1
+          },
+          {
+            "note": "A5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 1
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "G5",
+            "beats": 0.5
+          },
+          {
+            "note": "A5",
+            "beats": 1
+          },
+          {
+            "note": "G5",
+            "beats": 1
+          },
+          {
+            "note": "E5",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "B4",
+            "beats": 1
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          }
+        ],
+        "A_dizi_bars_17_20": [
+          {
+            "note": "D5",
+            "beats": 1.5
+          },
+          {
+            "note": "E5",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "B4",
+            "beats": 1
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "B4",
+            "beats": 0.5
+          },
+          {
+            "note": "D5",
+            "beats": 0.5
+          },
+          {
+            "note": "E5",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "G4",
+            "beats": 0.5
+          },
+          {
+            "note": "A4",
+            "beats": 0.5
+          },
+          {
+            "note": "B4",
+            "beats": 1
+          },
+          {
+            "note": "D5",
+            "beats": 1
+          },
+          {
+            "note": "B4",
+            "beats": 1
+          },
+          {
+            "note": "A4",
+            "beats": 1
+          },
+          {
+            "note": "B4",
+            "beats": 1
+          },
+          {
+            "note": "G4",
+            "beats": 2
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "intro",
+          "zh": "引子",
+          "bars": [
+            1,
+            4
+          ],
+          "beat0": 0.0,
+          "beat1": 16.0
+        },
+        {
+          "id": "A",
+          "zh": "A 主题",
+          "bars": [
+            5,
+            12
+          ],
+          "beat0": 16.0,
+          "beat1": 48.0
+        },
+        {
+          "id": "B",
+          "zh": "B 云起",
+          "bars": [
+            13,
+            16
+          ],
+          "beat0": 48.0,
+          "beat1": 64.0
+        },
+        {
+          "id": "A2",
+          "zh": "A 归息",
+          "bars": [
+            17,
+            20
+          ],
+          "beat0": 64.0,
+          "beat1": 80.0
+        }
+      ],
+      "seed": 20261516
+    }
+  }
+}

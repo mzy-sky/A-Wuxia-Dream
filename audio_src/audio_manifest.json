@@ -1,0 +1,906 @@
+{
+  "schema": "wuxiameng.audio.manifest.v1",
+  "game": "《一个武侠梦》",
+  "generator": "tools/audio_gen.py",
+  "method": "numpy 纯程序化加法/噪声合成，无任何外部采样",
+  "sample_rate": 32000,
+  "channels": 1,
+  "bits": 16,
+  "bgm_order": [
+    "bgm_title",
+    "bgm_battle",
+    "bgm_sanctum"
+  ],
+  "sfx_order": [
+    "ui_click",
+    "ui_hover",
+    "ui_back",
+    "card_draw",
+    "card_play",
+    "slash",
+    "hit",
+    "block",
+    "heal",
+    "poison",
+    "buff",
+    "debuff",
+    "turn_start",
+    "victory",
+    "defeat",
+    "alchemy_brew",
+    "alchemy_success",
+    "alchemy_fail",
+    "unlock",
+    "error",
+    "seal",
+    "enemy_turn"
+  ],
+  "bgm": {
+    "bgm_title": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 2710588,
+      "duration_s": 84.7059,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -18.29,
+      "crest_db": 15.28,
+      "dc_offset": -0.0,
+      "near_clip_samples": 0,
+      "size_bytes": 5421220,
+      "sha256": "f10ad49aaba91544",
+      "first_last_abs": [
+        1508,
+        3165
+      ],
+      "loop_seam_jump": 0.050568,
+      "loop_seam_vs_median_step": 2.77,
+      "loop_seam_vs_p99_step": 0.6,
+      "loop_boundary_rms_dbfs": -17.24,
+      "lufs_approx": -18.88,
+      "checks": {
+        "duration": true,
+        "format": true,
+        "peak_-3dbfs": true,
+        "no_clipping": true,
+        "loop_seam": true,
+        "under_8mb": true,
+        "dc_offset": true
+      },
+      "title_zh": "残月照孤鸿",
+      "bpm": 68,
+      "bars": 24,
+      "key": "D 羽调五声（D F G A C）",
+      "sections": [
+        {
+          "id": "intro",
+          "zh": "引子",
+          "bars": [
+            1,
+            4
+          ]
+        },
+        {
+          "id": "A",
+          "zh": "A 主题",
+          "bars": [
+            5,
+            12
+          ]
+        },
+        {
+          "id": "B",
+          "zh": "B 展开",
+          "bars": [
+            13,
+            20
+          ]
+        },
+        {
+          "id": "A2",
+          "zh": "A 收束",
+          "bars": [
+            21,
+            24
+          ]
+        }
+      ],
+      "target_lufs": -19.5
+    },
+    "bgm_battle": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 2160000,
+      "duration_s": 67.5,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -15.25,
+      "crest_db": 12.25,
+      "dc_offset": -4.4e-06,
+      "near_clip_samples": 0,
+      "size_bytes": 4320044,
+      "sha256": "5c1303c83d7ee2bc",
+      "first_last_abs": [
+        3168,
+        3823
+      ],
+      "loop_seam_jump": 0.019989,
+      "loop_seam_vs_median_step": 0.89,
+      "loop_seam_vs_p99_step": 0.1,
+      "loop_boundary_rms_dbfs": -14.28,
+      "lufs_approx": -15.51,
+      "checks": {
+        "duration": true,
+        "format": true,
+        "peak_-3dbfs": true,
+        "no_clipping": true,
+        "loop_seam": true,
+        "under_8mb": true,
+        "dc_offset": true
+      },
+      "title_zh": "寒刃惊鸿",
+      "bpm": 128,
+      "bars": 36,
+      "key": "E 羽调五声（E G A B D）",
+      "sections": [
+        {
+          "id": "intro",
+          "zh": "引子",
+          "bars": [
+            1,
+            4
+          ]
+        },
+        {
+          "id": "A",
+          "zh": "A 主题",
+          "bars": [
+            5,
+            12
+          ]
+        },
+        {
+          "id": "A2",
+          "zh": "A 再起",
+          "bars": [
+            13,
+            20
+          ]
+        },
+        {
+          "id": "B",
+          "zh": "B 箫引",
+          "bars": [
+            21,
+            28
+          ]
+        },
+        {
+          "id": "bridge",
+          "zh": "过门",
+          "bars": [
+            29,
+            32
+          ]
+        },
+        {
+          "id": "finale",
+          "zh": "终段",
+          "bars": [
+            33,
+            36
+          ]
+        }
+      ],
+      "target_lufs": -15.5
+    },
+    "bgm_sanctum": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 2194286,
+      "duration_s": 68.5714,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -18.49,
+      "crest_db": 15.49,
+      "dc_offset": 0.0,
+      "near_clip_samples": 0,
+      "size_bytes": 4388616,
+      "sha256": "13bc57b4a76483a3",
+      "first_last_abs": [
+        1110,
+        969
+      ],
+      "loop_seam_jump": 0.063446,
+      "loop_seam_vs_median_step": 2.96,
+      "loop_seam_vs_p99_step": 0.64,
+      "loop_boundary_rms_dbfs": -17.05,
+      "lufs_approx": -18.7,
+      "checks": {
+        "duration": true,
+        "format": true,
+        "peak_-3dbfs": true,
+        "no_clipping": true,
+        "loop_seam": true,
+        "under_8mb": true,
+        "dc_offset": true
+      },
+      "title_zh": "云顶吐纳",
+      "bpm": 70,
+      "bars": 20,
+      "key": "G 宫调五声（G A B D E）",
+      "sections": [
+        {
+          "id": "intro",
+          "zh": "引子",
+          "bars": [
+            1,
+            4
+          ]
+        },
+        {
+          "id": "A",
+          "zh": "A 主题",
+          "bars": [
+            5,
+            12
+          ]
+        },
+        {
+          "id": "B",
+          "zh": "B 云起",
+          "bars": [
+            13,
+            16
+          ]
+        },
+        {
+          "id": "A2",
+          "zh": "A 归息",
+          "bars": [
+            17,
+            20
+          ]
+        }
+      ],
+      "target_lufs": -19.0
+    }
+  },
+  "sfx": {
+    "ui_click": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 3520,
+      "duration_s": 0.11,
+      "peak_dbfs": -8.0,
+      "rms_dbfs": -25.65,
+      "crest_db": 17.65,
+      "dc_offset": -0.0001711,
+      "near_clip_samples": 0,
+      "size_bytes": 7084,
+      "sha256": "e7e6d50ed6f6e7a7",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "界面点击 · 木珠轻叩",
+      "category": "ui"
+    },
+    "ui_hover": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 3200,
+      "duration_s": 0.1,
+      "peak_dbfs": -13.0,
+      "rms_dbfs": -27.25,
+      "crest_db": 14.25,
+      "dc_offset": 4.6e-06,
+      "near_clip_samples": 0,
+      "size_bytes": 6444,
+      "sha256": "796ab1dbe860a16b",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "悬停 · 玉石微响",
+      "category": "ui"
+    },
+    "ui_back": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 8000,
+      "duration_s": 0.25,
+      "peak_dbfs": -8.0,
+      "rms_dbfs": -18.97,
+      "crest_db": 10.97,
+      "dc_offset": 6.81e-05,
+      "near_clip_samples": 0,
+      "size_bytes": 16044,
+      "sha256": "82f8505a04385b5c",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "返回 · 两音下行",
+      "category": "ui"
+    },
+    "card_draw": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 11520,
+      "duration_s": 0.36,
+      "peak_dbfs": -6.0,
+      "rms_dbfs": -21.48,
+      "crest_db": 15.48,
+      "dc_offset": 0.0,
+      "near_clip_samples": 0,
+      "size_bytes": 23084,
+      "sha256": "4d47059a9444a54a",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "抽牌 · 纸张拂动",
+      "category": "card"
+    },
+    "card_play": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 13440,
+      "duration_s": 0.42,
+      "peak_dbfs": -4.5,
+      "rms_dbfs": -20.94,
+      "crest_db": 16.44,
+      "dc_offset": 2e-07,
+      "near_clip_samples": 0,
+      "size_bytes": 26924,
+      "sha256": "81ca12265e401c43",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "出牌 · 落牌鸣响",
+      "category": "card"
+    },
+    "slash": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 17600,
+      "duration_s": 0.55,
+      "peak_dbfs": -1.8,
+      "rms_dbfs": -18.3,
+      "crest_db": 16.5,
+      "dc_offset": -3.05e-05,
+      "near_clip_samples": 0,
+      "size_bytes": 35244,
+      "sha256": "92806b5f1d553e56",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "剑招 · 刃风破空",
+      "category": "combat"
+    },
+    "hit": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 13440,
+      "duration_s": 0.42,
+      "peak_dbfs": -1.8,
+      "rms_dbfs": -14.1,
+      "crest_db": 12.3,
+      "dc_offset": -0.0004101,
+      "near_clip_samples": 0,
+      "size_bytes": 26924,
+      "sha256": "5cb2fd927fcf9846",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "命中 · 闷雷重击",
+      "category": "combat"
+    },
+    "block": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 17600,
+      "duration_s": 0.55,
+      "peak_dbfs": -2.2,
+      "rms_dbfs": -21.19,
+      "crest_db": 18.99,
+      "dc_offset": -8.96e-05,
+      "near_clip_samples": 0,
+      "size_bytes": 35244,
+      "sha256": "d0187109eaca771f",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "格挡 · 金铁交鸣",
+      "category": "combat"
+    },
+    "heal": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 38400,
+      "duration_s": 1.2,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -15.02,
+      "crest_db": 12.02,
+      "dc_offset": -1.09e-05,
+      "near_clip_samples": 0,
+      "size_bytes": 76844,
+      "sha256": "7a87b67547c23955",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "回复 · 清音回春",
+      "category": "support"
+    },
+    "poison": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 30400,
+      "duration_s": 0.95,
+      "peak_dbfs": -3.5,
+      "rms_dbfs": -16.9,
+      "crest_db": 13.4,
+      "dc_offset": -5.6e-06,
+      "near_clip_samples": 0,
+      "size_bytes": 60844,
+      "sha256": "db78b05715e571ae",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "中毒 · 毒泡暗涌",
+      "category": "support"
+    },
+    "buff": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 26240,
+      "duration_s": 0.82,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -17.95,
+      "crest_db": 14.95,
+      "dc_offset": 5e-07,
+      "near_clip_samples": 0,
+      "size_bytes": 52524,
+      "sha256": "52552d14534f1a6b",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "增益 · 灵气升腾",
+      "category": "support"
+    },
+    "debuff": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 27200,
+      "duration_s": 0.85,
+      "peak_dbfs": -3.5,
+      "rms_dbfs": -18.92,
+      "crest_db": 15.42,
+      "dc_offset": -4.5e-06,
+      "near_clip_samples": 0,
+      "size_bytes": 54444,
+      "sha256": "0829d6bc53a5c84d",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "减益 · 邪气下堕",
+      "category": "support"
+    },
+    "turn_start": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 21760,
+      "duration_s": 0.68,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -15.54,
+      "crest_db": 12.54,
+      "dc_offset": -9.62e-05,
+      "near_clip_samples": 0,
+      "size_bytes": 43564,
+      "sha256": "53bc9efe8af73346",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "回合开始 · 钟鼓定场",
+      "category": "combat"
+    },
+    "victory": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 46400,
+      "duration_s": 1.45,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -14.96,
+      "crest_db": 13.46,
+      "dc_offset": -4.18e-05,
+      "near_clip_samples": 0,
+      "size_bytes": 92844,
+      "sha256": "8c5bca1f46a251d2",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "胜利 · 五声凯旋",
+      "category": "combat"
+    },
+    "defeat": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 46400,
+      "duration_s": 1.45,
+      "peak_dbfs": -3.5,
+      "rms_dbfs": -14.36,
+      "crest_db": 10.86,
+      "dc_offset": -3.4e-05,
+      "near_clip_samples": 0,
+      "size_bytes": 92844,
+      "sha256": "0fb1c15a3ac10e6c",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "战败 · 箫声渐远",
+      "category": "combat"
+    },
+    "alchemy_brew": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 40000,
+      "duration_s": 1.25,
+      "peak_dbfs": -4.0,
+      "rms_dbfs": -19.23,
+      "crest_db": 15.23,
+      "dc_offset": -1e-05,
+      "near_clip_samples": 0,
+      "size_bytes": 80044,
+      "sha256": "050be860210516a1",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "炼丹 · 丹炉沸腾",
+      "category": "alchemy"
+    },
+    "alchemy_success": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 40000,
+      "duration_s": 1.25,
+      "peak_dbfs": -2.5,
+      "rms_dbfs": -15.44,
+      "crest_db": 12.94,
+      "dc_offset": -1.6e-06,
+      "near_clip_samples": 0,
+      "size_bytes": 80044,
+      "sha256": "5da6a9a25d208b47",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "成丹 · 丹成清鸣",
+      "category": "alchemy"
+    },
+    "alchemy_fail": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 32000,
+      "duration_s": 1.0,
+      "peak_dbfs": -3.5,
+      "rms_dbfs": -18.35,
+      "crest_db": 14.85,
+      "dc_offset": 2.55e-05,
+      "near_clip_samples": 0,
+      "size_bytes": 64044,
+      "sha256": "6b5ce95c2108d786",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "炸炉 · 炉火骤熄",
+      "category": "alchemy"
+    },
+    "unlock": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 28800,
+      "duration_s": 0.9,
+      "peak_dbfs": -2.5,
+      "rms_dbfs": -15.69,
+      "crest_db": 13.19,
+      "dc_offset": -2.2e-05,
+      "near_clip_samples": 0,
+      "size_bytes": 57644,
+      "sha256": "38074e93118a8917",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "解锁 · 机括轻弹",
+      "category": "alchemy"
+    },
+    "error": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 9600,
+      "duration_s": 0.3,
+      "peak_dbfs": -9.0,
+      "rms_dbfs": -15.81,
+      "crest_db": 6.81,
+      "dc_offset": -1e-05,
+      "near_clip_samples": 0,
+      "size_bytes": 19244,
+      "sha256": "8e23327ebb51c10d",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "无效操作 · 低音双响",
+      "category": "ui"
+    },
+    "seal": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 38400,
+      "duration_s": 1.2,
+      "peak_dbfs": -2.0,
+      "rms_dbfs": -16.17,
+      "crest_db": 14.17,
+      "dc_offset": -6.65e-05,
+      "near_clip_samples": 0,
+      "size_bytes": 76844,
+      "sha256": "3b49f66bc5c85fe2",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "符印 · 落印镇魂",
+      "category": "combat"
+    },
+    "enemy_turn": {
+      "channels": 1,
+      "sampwidth": 2,
+      "framerate": 32000,
+      "frames": 23040,
+      "duration_s": 0.72,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -16.47,
+      "crest_db": 13.47,
+      "dc_offset": -0.0001764,
+      "near_clip_samples": 0,
+      "size_bytes": 46124,
+      "sha256": "f581a80f2a5a1f38",
+      "first_last_abs": [
+        0,
+        0
+      ],
+      "checks": {
+        "duration_0.08_1.5": true,
+        "format": true,
+        "peak_safe": true,
+        "no_clipping": true,
+        "clean_edges": true,
+        "dc_offset": true
+      },
+      "blurb": "敌方回合 · 阴风低鼓",
+      "category": "combat"
+    }
+  },
+  "summary": {
+    "files": 25,
+    "bgm_files": 3,
+    "sfx_files": 22,
+    "total_duration_s": 237.557,
+    "total_size_bytes": 15204768,
+    "errors": []
+  },
+  "validation": {
+    "passed": true,
+    "error_count": 0,
+    "errors": [],
+    "criteria": [
+      "BGM: 32000 Hz / mono / 16-bit PCM; title 70-90 s, battle & sanctum 60-80 s",
+      "BGM: peak -3.0 dBFS (+/-0.6), zero near-clip samples, file < 8 MiB",
+      "BGM: loop seam jump <= p99 adjacent step (circular construction verified)",
+      "SFX: 22 files, 0.08-1.5 s, mono 16-bit 32 kHz, peak <= -1.0 dBFS, clean zero edges"
+    ]
+  }
+}

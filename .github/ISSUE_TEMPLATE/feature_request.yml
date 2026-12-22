@@ -1,0 +1,85 @@
+name: Feature request
+description: Propose an improvement or new content for the game.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve *A Wuxia Dream*. Please search existing issues first.
+
+        This repository is the game itself. For changes to the reusable battle engine, content schema, or framework API, please use the [Card Battle Framework repository](https://github.com/mzy-sky/A-Wuxia-Dream-An-Open-Source-Turn-Based-Card-Battle-Game-Development-Framework/issues).
+
+        Security issues should be reported privately according to the [security policy](https://github.com/mzy-sky/A-Wuxia-Dream/blob/main/SECURITY.md), not as a public issue.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight checks
+      options:
+        - label: I have searched the existing issues and this request has not been made before.
+          required: true
+        - label: This request is about the game, not the standalone framework repository.
+          required: true
+        - label: This is not a security vulnerability report.
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem, gap, or player experience are you trying to improve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed-solution
+    attributes:
+      label: Proposed solution
+      description: Describe the gameplay, content, UI, or tooling change you would like to see.
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Describe any workarounds or alternative designs you have considered.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Battle, cards, or balance
+        - Alchemy, cultivation, equipment, or shop
+        - Secret realm, events, or New Game+
+        - LAN multiplayer (LAN 同袍论剑)
+        - UI, audio, or visual presentation
+        - Save data or settings
+        - Build, export, or packaging
+        - Documentation
+        - CI or tooling
+        - Other / unsure
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Related issues, references, or mock-ups. Do not include copyrighted assets or personal data.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I would be willing to open a pull request for this feature.
+          required: false

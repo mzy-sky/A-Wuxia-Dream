@@ -1,0 +1,10 @@
+# Default owner for everything in this repository.
+# CODEOWNERS syntax: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+# The most specific matching pattern takes precedence. Code owners must have write access.
+
+* @mzy-sky
+
+/.github/ @mzy-sky
+/SECURITY.md @mzy-sky
+/tools/check_public_repo.py @mzy-sky
+/docs/PUBLIC_AUDIT.md @mzy-sky

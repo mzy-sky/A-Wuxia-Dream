@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability report
+    url: https://github.com/mzy-sky/A-Wuxia-Dream/security/advisories/new
+    about: Report suspected vulnerabilities privately. Please do not open a public issue.
+  - name: Support and documentation
+    url: https://github.com/mzy-sky/A-Wuxia-Dream/blob/main/SUPPORT.md
+    about: Read the support guidance and documentation before opening an issue.
+  - name: Card Battle Framework repository
+    url: https://github.com/mzy-sky/A-Wuxia-Dream-An-Open-Source-Turn-Based-Card-Battle-Game-Development-Framework
+    about: Generic framework questions, API issues, and proposals belong in the framework repository.

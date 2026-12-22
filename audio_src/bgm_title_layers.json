@@ -1,0 +1,72 @@
+[
+  {
+    "layer": "xiao",
+    "share_db": -3.6,
+    "rms_dbfs": -20.3
+  },
+  {
+    "layer": "drone",
+    "share_db": -9.3,
+    "rms_dbfs": -26.0
+  },
+  {
+    "layer": "pad",
+    "share_db": -9.8,
+    "rms_dbfs": -26.5
+  },
+  {
+    "layer": "wind",
+    "share_db": -10.3,
+    "rms_dbfs": -26.9
+  },
+  {
+    "layer": "zheng_bass",
+    "share_db": -10.8,
+    "rms_dbfs": -27.5
+  },
+  {
+    "layer": "zheng_arp",
+    "share_db": -13.3,
+    "rms_dbfs": -30.0
+  },
+  {
+    "layer": "chime",
+    "share_db": -13.4,
+    "rms_dbfs": -30.1
+  },
+  {
+    "layer": "bowl",
+    "share_db": -17.3,
+    "rms_dbfs": -34.0
+  },
+  {
+    "layer": "guzheng_gliss",
+    "share_db": -17.7,
+    "rms_dbfs": -34.4
+  },
+  {
+    "layer": "rustle",
+    "share_db": -18.2,
+    "rms_dbfs": -34.9
+  },
+  {
+    "layer": "chip_arp",
+    "share_db": -19.6,
+    "rms_dbfs": -36.3
+  },
+  {
+    "layer": "air",
+    "share_db": -21.7,
+    "rms_dbfs": -38.4
+  },
+  {
+    "layer": "far_drum",
+    "share_db": -23.3,
+    "rms_dbfs": -40.0
+  },
+  {
+    "layer": "zheng_shadow",
+    "share_db": -25.5,
+    "rms_dbfs": -42.2
+  }
+]

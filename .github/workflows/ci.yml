@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Read-only by default; the job below needs no write access.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Official Godot 4.8-stable release for Linux x86_64.
+  # Checksum source: https://github.com/godotengine/godot-builds/releases/download/4.8-stable/SHA512-SUMS.txt
+  GODOT_BIN_NAME: Godot_v4.8-stable_linux.x86_64
+  GODOT_ARCHIVE_URL: https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+  GODOT_ARCHIVE_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Godot 4.8 (SHA-512 verified)
+        run: |
+          set -euo pipefail
+          install_dir="$RUNNER_TEMP/godot"
+          mkdir -p "$install_dir"
+          curl --fail --silent --show-error --location \
+            --proto '=https' \
+            --retry 3 --retry-delay 2 \
+            --output "$install_dir/$GODOT_BIN_NAME.zip" "$GODOT_ARCHIVE_URL"
+          echo "$GODOT_ARCHIVE_SHA512  $install_dir/$GODOT_BIN_NAME.zip" | sha512sum --check --strict
+          unzip -q "$install_dir/$GODOT_BIN_NAME.zip" -d "$install_dir"
+          chmod +x "$install_dir/$GODOT_BIN_NAME"
+          ln --symbolic --force "$install_dir/$GODOT_BIN_NAME" "$install_dir/godot"
+          echo "$install_dir" >> "$GITHUB_PATH"
+          "$install_dir/godot" --version
+
+      - name: Public repository hygiene and secret scan
+        run: python3 tools/check_public_repo.py
+
+      - name: Import project
+        run: godot --headless --path . --import
+
+      # Only the three headless GDScript logic suites run in CI. The interactive
+      # UI and LAN tests need Windows and a desktop session; they are run
+      # manually (see docs/QA_REPORT.md), not here.
+      - name: Run battle model tests
+        run: godot --headless --path . --script res://tests/test_battle_model.gd
+
+      - name: Run expansion tests
+        run: godot --headless --path . --script res://tests/test_expansion.gd
+
+      - name: Run expansion battle tests
+        run: godot --headless --path . --script res://tests/test_expansion_battle.gd
