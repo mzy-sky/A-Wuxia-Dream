@@ -9,7 +9,7 @@
 [![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478cbf)](https://godotengine.org)
 [![CI](https://github.com/mzy-sky/A-Wuxia-Dream/actions/workflows/ci.yml/badge.svg)](https://github.com/mzy-sky/A-Wuxia-Dream/actions/workflows/ci.yml)
 
-![《一个武侠梦》封面：红月下的孤剑侠客](docs/cover_1440x360.png)
+![《一个武侠梦》封面：月下同袍论剑](docs/cover_1440x360.png)
 
 ![v1.1 江湖万象画面总览](screenshots/00_overview_v11.png)
 
