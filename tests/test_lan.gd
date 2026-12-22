@@ -14,6 +14,8 @@ const ROOM_NAME := "小镜湖·论剑"
 const HOST_NAME := "墨无涯"
 const GUEST_NAME := "苏青鸾"
 const BAD_CONNECT_MSG := "无法连接房主，请确认 IP、端口与防火墙。"
+const HOST_LOADOUT := {"level": 3, "bonuses": {"max_hp": 4, "start_block": 1}, "pills": [{"uid": "h_load_1", "id": "huichun", "quality": 1}]}
+const GUEST_LOADOUT := {"level": 2, "bonuses": {"draw_bonus": 1}, "pills": [{"uid": "g_load_1", "id": "ningshen", "quality": 2}]}
 
 var _net: Node
 var _role := "host"
@@ -222,7 +224,7 @@ func _finish() -> void:
 
 
 func _run_host() -> void:
-	var res: Dictionary = _net.host_room(HOST_NAME, "mo", ROOM_NAME)
+	var res: Dictionary = _net.host_room(HOST_NAME, "mo", ROOM_NAME, HOST_LOADOUT)
 	if not _check(bool(res.get("ok", false)), "host: host_room() returns ok"):
 		return
 	_check(str(res.get("error", "")) == "", "host: host_room error empty on success")
@@ -231,6 +233,9 @@ func _run_host() -> void:
 	var r: Dictionary = _net.room
 	_check(r.get("room_name") == ROOM_NAME and int(r.get("port", 0)) == PORT, "host: room_name/port")
 	_check(r.get("host_name") == HOST_NAME and r.get("host_hero") == "mo", "host: room host_name/host_hero")
+	_check(int((r.get("host_loadout", {}) as Dictionary).get("level", 0)) == 3, "host: room host_loadout level 3")
+	_check((r.get("host_loadout", {}) as Dictionary).get("pill_bags", null) == null, "host: loadout has no nested pill_bags")
+	_check((r.get("host_loadout", {}) as Dictionary).get("pills", []).size() == 1, "host: room host_loadout pills 1")
 	_check(r.get("host_ready") == false and r.get("guest_ready") == false, "host: initial ready flags false")
 	_check(r.get("guest_name") == "" and r.get("guest_hero") == "", "host: initial guest fields empty")
 	_check(r.get("has_guest") == false and r.get("status") == "waiting", "host: has_guest false, status waiting")
@@ -248,12 +253,44 @@ func _run_host() -> void:
 	_net.start_discovery(0.2)
 	_check(_net.is_discovering() == false, "host: start_discovery is a no-op while hosting")
 	_check(_discovery_events.size() == 0, "host: no discovery_changed emitted while hosting")
+	# v2.0.0：三骰 helper 与等级限制 helper
+	var dice_ok := true
+	for i in range(30):
+		var dd: Dictionary = _net.roll_lan_dice()
+		var hd: Array = dd.get("host_dice", [])
+		var gd: Array = dd.get("guest_dice", [])
+		if hd.size() != 3 or gd.size() != 3:
+			dice_ok = false
+			break
+		var hs := 0
+		var gs := 0
+		for v in hd:
+			if int(v) < 1 or int(v) > 6:
+				dice_ok = false
+			hs += int(v)
+		for v in gd:
+			if int(v) < 1 or int(v) > 6:
+				dice_ok = false
+			gs += int(v)
+		if hs == gs or int(dd.get("first_side", -1)) != (0 if hs > gs else 1):
+			dice_ok = false
+			break
+		if int(dd.get("host_total", -1)) != hs or int(dd.get("guest_total", -1)) != gs:
+			dice_ok = false
+			break
+	_check(dice_ok, "host: roll_lan_dice 30x：双方各 3 枚 d6，无平手，总点大者先手")
+	_check(_net.level_limit_error(3, 2) == "", "host: level_limit_error 3 vs 2 allowed (diff 1)")
+	_check(_net.level_limit_error(3, 5).find("等级限制") >= 0, "host: level_limit_error 3 vs 5 blocked (diff 2)")
+	var sl: Dictionary = _net._sanitize_loadout({"level": 99, "bonuses": {"max_hp": 9999}, "pills": [{"uid": "x", "id": "huichun", "quality": 99}]})
+	_check(int(sl.get("level", 0)) == 12 and int((sl.get("bonuses", {}) as Dictionary).get("max_hp", 0)) == 999 and int(((sl.get("pills", []) as Array)[0] as Dictionary).get("quality", -1)) == 3, "host: _sanitize_loadout clamps level/bonus/quality")
 	_write_marker("host_ready")
 
 	# ---- 客人 hello → room sync
 	if not await _wait_report(func() -> bool: return _net.room.get("has_guest", false) == true and _net.room.get("guest_name", "") == GUEST_NAME, 30000, "host: guest joined via rpc_hello"):
 		return
 	_check(_net.room.get("guest_hero") == "su", "host: guest_hero su from hello")
+	_check(int((_net.room.get("guest_loadout", {}) as Dictionary).get("level", 0)) == 2, "host: guest_loadout level 2 from hello")
+	_check((_net.room.get("guest_loadout", {}) as Dictionary).get("pills", []).size() == 1, "host: guest_loadout pills 1 from hello")
 	_check(_net.room.get("guest_ready") == false, "host: guest_ready false initially")
 	_check(_net.room.get("status") == "waiting", "host: status waiting after guest joined")
 
@@ -294,7 +331,20 @@ func _run_host() -> void:
 	_check(_net.room.get("status") == "battle", "host: room.status battle")
 	_check(_battle_started_events.size() == 1, "host: battle_started emitted locally (once)")
 	var cfg: Dictionary = _battle_started_events[0]
-	_check(cfg == {"host_name": HOST_NAME, "host_hero": "qing", "guest_name": GUEST_NAME, "guest_hero": "mo"}, "host: battle config fields")
+	_check(str(cfg.get("host_name", "")) == HOST_NAME and str(cfg.get("host_hero", "")) == "qing" and str(cfg.get("guest_name", "")) == GUEST_NAME and str(cfg.get("guest_hero", "")) == "mo", "host: battle config base fields")
+	var hdice: Array = cfg.get("host_dice", [])
+	var gdice: Array = cfg.get("guest_dice", [])
+	var hsum := 0
+	var gsum := 0
+	for v in hdice:
+		hsum += int(v)
+	for v in gdice:
+		gsum += int(v)
+	_check(hdice.size() == 3 and gdice.size() == 3, "host: battle config has 3+3 dice")
+	_check(hsum != gsum and int(cfg.get("first_side", -1)) == (0 if hsum > gsum else 1), "host: first_side determined by 3-dice total")
+	_check(int((cfg.get("host_loadout", {}) as Dictionary).get("level", 0)) == 3, "host: battle config host_loadout level 3")
+	_check(int((cfg.get("guest_loadout", {}) as Dictionary).get("level", 0)) == 2, "host: battle config guest_loadout level 2")
+	_check((cfg.get("host_loadout", {}) as Dictionary).get("pills", []).size() == 1 and (cfg.get("guest_loadout", {}) as Dictionary).get("pills", []).size() == 1, "host: battle config carries both pill bags")
 	_check(_phase_events[-1] == "in_battle", "host: phase_changed(in_battle) emitted")
 	_check(_has_room_event(func(ev: Dictionary) -> bool: return ev.get("status", "") == "battle"), "host: room_changed(status=battle) emitted")
 
@@ -360,7 +410,7 @@ func _run_host() -> void:
 	_check(_peer_left_events.size() == peer_left_before, "host: leave_room does not emit peer_left for self")
 	_check(_room_events.size() == room_events_before + 1 and _room_events[-1].is_empty(), "host: leave_room emits room_changed({})")
 	_check(_phase_events[-1] == "idle", "host: leave_room emits phase_changed(idle)")
-	var res2: Dictionary = _net.host_room(HOST_NAME, "mo", "二次开房")
+	var res2: Dictionary = _net.host_room(HOST_NAME, "mo", "二次开房", HOST_LOADOUT)
 	_check(bool(res2.get("ok", false)) == true and _net.phase == "in_room", "host: can host again immediately after leave_room (port reused)")
 	if bool(res2.get("ok", false)):
 		_write_marker("host_rehosted")
@@ -433,7 +483,7 @@ func _run_client() -> void:
 	_check(_net.is_discovering() == false, "client: stop_discovery idempotent when already stopped")
 
 	# ---- 加入房间
-	var jr: Dictionary = _net.join_room(str(entry.get("host_ip", "127.0.0.1")), GUEST_NAME, "su")
+	var jr: Dictionary = _net.join_room(str(entry.get("host_ip", "127.0.0.1")), GUEST_NAME, "su", GUEST_LOADOUT)
 	if not _check(bool(jr.get("ok", false)), "client: join_room returns ok"):
 		return
 	_check(_net.phase == "connecting", "client: phase connecting right after join_room")
@@ -467,7 +517,20 @@ func _run_client() -> void:
 		return
 	_check(_net.phase == "in_battle", "client: phase in_battle after battle_started")
 	_check(_net.room.get("status") == "battle", "client: room.status battle")
-	_check(_battle_started_events[0] == {"host_name": HOST_NAME, "host_hero": "qing", "guest_name": GUEST_NAME, "guest_hero": "mo"}, "client: battle config fields")
+	var ccfg: Dictionary = _battle_started_events[0]
+	_check(str(ccfg.get("host_name", "")) == HOST_NAME and str(ccfg.get("host_hero", "")) == "qing" and str(ccfg.get("guest_name", "")) == GUEST_NAME and str(ccfg.get("guest_hero", "")) == "mo", "client: battle config base fields")
+	var chdice: Array = ccfg.get("host_dice", [])
+	var cgdice: Array = ccfg.get("guest_dice", [])
+	var chsum := 0
+	var cgsum := 0
+	for v in chdice:
+		chsum += int(v)
+	for v in cgdice:
+		cgsum += int(v)
+	_check(chdice.size() == 3 and cgdice.size() == 3, "client: received 3+3 dice")
+	_check(chsum != cgsum and int(ccfg.get("first_side", -1)) == (0 if chsum > cgsum else 1), "client: first_side matches 3-dice total")
+	_check(int((ccfg.get("host_loadout", {}) as Dictionary).get("level", 0)) == 3 and int((ccfg.get("guest_loadout", {}) as Dictionary).get("level", 0)) == 2, "client: battle config carries both loadout levels")
+	_check((ccfg.get("host_loadout", {}) as Dictionary).get("pills", []).size() == 1 and (ccfg.get("guest_loadout", {}) as Dictionary).get("pills", []).size() == 1, "client: battle config carries both pill bags")
 	_check(_phase_events[-1] == "in_battle", "client: phase_changed(in_battle) emitted")
 
 	_net.send_battle_action({"kind": "play_card", "card": "crescent_slash", "seq": 1})
@@ -537,7 +600,7 @@ func _run_client() -> void:
 	# ---- 房主 leave_room → 重新开房 → 客人再入房 → 房主主动离开 → 客人 server_disconnected
 	if not await _wait_report_file("host_rehosted", 15000, "client: host_rehosted marker"):
 		return
-	var jr2: Dictionary = _net.join_room("127.0.0.1", GUEST_NAME, "su")
+	var jr2: Dictionary = _net.join_room("127.0.0.1", GUEST_NAME, "su", GUEST_LOADOUT)
 	if not _check(bool(jr2.get("ok", false)), "client: rejoin after re-host accepted"):
 		return
 	if not await _wait_report(func() -> bool: return _net.phase == "in_room" and _net.room.get("room_name", "") == "二次开房", 6000, "client: joined re-hosted room (sync)"):

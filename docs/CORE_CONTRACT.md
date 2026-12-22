@@ -15,15 +15,15 @@ func get_effective_cost(card_uid: String) -> int
 func can_play_card(card_uid: String) -> Dictionary   # {ok:bool, reason:String}
 func play_card(card_uid: String) -> Dictionary       # {ok:bool, error:String, events:Array, state:Dictionary}
 func end_turn() -> Dictionary                        # {ok:bool, error:String, events:Array, state:Dictionary}
-func use_pill(pill_uid: String, pill_id: String, quality: int) -> Dictionary  # 同上
+func use_pill(pill_uid: String, pill_id: String, quality: int, side: int = 0) -> Dictionary  # 同上；v2.0 LAN 可传 side=1
 ```
 
 ### setup(config)
 AI 模式：`{mode:"ai", hero_id:"mo", player_name:"无名少侠", enemy_id:"e1", meta:{...}, seed: 123}`；`meta` 是已解锁经脉的累计战斗加成（缺省为 {}）。
-LAN 模式：`{mode:"lan", hero_id:"mo", player_name:"房主名", opp_hero_id:"su", opp_name:"客人名", seed: 可选}`；side 0 恒为房主，side 1 为客人；不应用 meta、无 AI 意图、不使用丹药。
-初始化后立刻是 side 0 的回合（已抽牌、有内力）。`state.active == 0`。
+LAN 模式（v2.0.0）：`{mode:"lan", hero_id:"mo", player_name:"房主名", opp_hero_id:"su", opp_name:"客人名", first_side: 0|1, host_loadout: {...}, guest_loadout: {...}, seed: 可选}`；side 0 恒为房主，side 1 为客人；无 AI 意图。v2 起双方各自应用 `host_loadout.bonuses` / `guest_loadout.bonuses` 的 9 项加成和 `pills` 丹囊；`first_side` 指定首个行动方（默认 0，三骰的累计大者）。
+初始化后立刻是 `first_side` 的回合（已抽牌、有内力）；`state.active == first_side`。见 `docs/V2.0_NOTES.md`。
 
-### meta 字段（只对 AI 模式的 side 0 生效）
+### meta 字段（AI 只对 side 0 生效；v2.0 LAN 用双方的 `state.metas[side]` / loadout.bonuses）
 `max_hp` 加最大气血；`start_block` 首回合开始获得护盾；`start_regen` 开局获得回春层数；`attack_bonus` 每段攻击伤害 +N；`first_attack_bonus` 每回合第一张【剑招】牌伤害 +N；`start_strength` 开局获得力量；`pill_heal` 每次服用丹药额外回复 N 气血；`enemy_start_poison` 开局敌方获得 N 层中毒；`draw_bonus` 每回合抽牌数 +N（基础抽 5）。
 
 ### 英雄被动（AI 与 LAN 都生效，按 `state.heroes[side]` 判定英雄 id）

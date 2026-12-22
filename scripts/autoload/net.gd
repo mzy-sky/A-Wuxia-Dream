@@ -18,6 +18,11 @@ const HELLO_TIMEOUT_MS := 3000
 ## 第二个连接在 rpc_hello 阶段被拒绝并在 0.3s 后断开；连上但一直不 hello 的连接 3s 后回收。
 const MAX_CLIENT_SLOTS := 2
 
+## v2.0.0 LAN 规则
+const LAN_LEVEL_SPREAD_LIMIT := 1   ## 联机大厅等级限制：双方修炼等级相差不得超过 1 级
+const LAN_DICE_PER_SIDE := 3       ## 联机三骰定先手：双方各 3 枚 d6，总点数大者先手
+const LAN_BONUS_KEYS: Array = ["max_hp", "start_block", "start_regen", "attack_bonus", "first_attack_bonus", "start_strength", "pill_heal", "enemy_start_poison", "draw_bonus"]
+
 # ---------------------------------------------------------------- 信号（UI 连接这些）
 signal room_changed(room: Dictionary)
 signal phase_changed(phase: String)
@@ -37,6 +42,10 @@ var is_host := false
 var room: Dictionary = {}
 var my_name := ""
 var my_hero := "mo"
+## v2.0.0：我的联机 loadout 快照（升级属性/装备/灵宝/穴窍合并加成 + 丹囊快照）。
+var my_loadout: Dictionary = {}
+## 供 QA 固定三骰结果（正常游玩为空）；start_battle 读取。
+var lan_dice_override: Dictionary = {}
 var discovered_rooms: Array = []
 var local_ips: Array[String] = []
 
@@ -81,7 +90,7 @@ func _process(_delta: float) -> void:
 
 
 ## 创建房间（ENet 服务端 + UDP 发现应答）。返回 {ok, error}。
-func host_room(player_name: String, hero_id: String = "mo", room_name: String = "") -> Dictionary:
+func host_room(player_name: String, hero_id: String = "mo", room_name: String = "", loadout: Dictionary = {}) -> Dictionary:
 	if phase != "idle" or is_host or not room.is_empty():
 		leave_room()
 	var pname := str(player_name).strip_edges()
@@ -105,6 +114,7 @@ func host_room(player_name: String, hero_id: String = "mo", room_name: String = 
 	is_host = true
 	my_name = pname
 	my_hero = hname
+	my_loadout = _sanitize_loadout(loadout)
 	_guest_peer_id = 0
 	_connect_deadline_ms = 0
 	_pending_peers.clear()
@@ -115,9 +125,11 @@ func host_room(player_name: String, hero_id: String = "mo", room_name: String = 
 		"host_name": pname,
 		"host_hero": hname,
 		"host_ready": false,
+		"host_loadout": my_loadout.duplicate(true),
 		"guest_name": "",
 		"guest_hero": "",
 		"guest_ready": false,
+		"guest_loadout": {},
 		"has_guest": false,
 		"status": "waiting",
 		"local_ips": local_ips.duplicate(),
@@ -132,7 +144,7 @@ func host_room(player_name: String, hero_id: String = "mo", room_name: String = 
 
 
 ## 加入房间。返回 {ok, error}；异步失败通过 error_occurred 广播。
-func join_room(ip: String, player_name: String, hero_id: String = "mo") -> Dictionary:
+func join_room(ip: String, player_name: String, hero_id: String = "mo", loadout: Dictionary = {}) -> Dictionary:
 	if phase != "idle" or is_host or not room.is_empty():
 		leave_room()
 	var host_ip := str(ip).strip_edges()
@@ -155,6 +167,7 @@ func join_room(ip: String, player_name: String, hero_id: String = "mo") -> Dicti
 
 	my_name = pname
 	my_hero = hname
+	my_loadout = _sanitize_loadout(loadout)
 	is_host = false
 	room = {}
 	_guest_peer_id = 0
@@ -198,6 +211,18 @@ func set_my_ready(ready: bool) -> void:
 		rpc_id(1, "rpc_set_ready", val)
 
 
+## v2.0.0：刷新我的 loadout 快照（回房后再战、丹药消耗后等场景）。
+func set_my_loadout(loadout: Dictionary) -> void:
+	my_loadout = _sanitize_loadout(loadout)
+	if phase != "in_room":
+		return
+	if is_host:
+		room["host_loadout"] = my_loadout.duplicate(true)
+		_push_room_to_guest()
+	elif multiplayer.has_multiplayer_peer():
+		rpc_id(1, "rpc_set_loadout", my_loadout.duplicate(true))
+
+
 ## 房主开始对局：需要 has_guest 且 host_ready 且 guest_ready。
 func start_battle() -> void:
 	if not is_host or phase != "in_room":
@@ -211,11 +236,23 @@ func start_battle() -> void:
 	if not bool(room.get("guest_ready", false)):
 		error_occurred.emit("对方尚未准备。")
 		return
+	var level_err := room_level_limit_error()
+	if level_err != "":
+		error_occurred.emit(level_err)
+		return
+	var dice := roll_lan_dice()
+	if not lan_dice_override.is_empty():
+		dice = lan_dice_override.duplicate(true)
 	var config := {
 		"host_name": str(room.get("host_name", "")),
 		"host_hero": str(room.get("host_hero", my_hero)),
 		"guest_name": str(room.get("guest_name", "")),
 		"guest_hero": str(room.get("guest_hero", "")),
+		"host_loadout": (room.get("host_loadout", my_loadout) as Dictionary).duplicate(true),
+		"guest_loadout": (room.get("guest_loadout", {}) as Dictionary).duplicate(true),
+		"host_dice": (dice["host_dice"] as Array).duplicate(),
+		"guest_dice": (dice["guest_dice"] as Array).duplicate(),
+		"first_side": int(dice["first_side"]),
 	}
 	room["status"] = "battle"
 	phase = "in_battle"
@@ -224,6 +261,99 @@ func start_battle() -> void:
 	phase_changed.emit("in_battle")
 	battle_started.emit(config.duplicate(true))
 	status_changed.emit("对局开始")
+
+
+# ================================================================ v2.0.0 LAN 规则工具
+
+
+## 三骰定先手：双方各掷 3 枚 d6，总点数大者先手；平手整组重掷。
+func roll_lan_dice() -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for attempt in 100:
+		var host_dice: Array = []
+		var guest_dice: Array = []
+		for i in LAN_DICE_PER_SIDE:
+			host_dice.append(rng.randi_range(1, 6))
+			guest_dice.append(rng.randi_range(1, 6))
+		var hs := 0
+		var gs := 0
+		for v in host_dice:
+			hs += int(v)
+		for v in guest_dice:
+			gs += int(v)
+		if hs != gs:
+			return {"host_dice": host_dice, "guest_dice": guest_dice, "host_total": hs, "guest_total": gs, "first_side": 0 if hs > gs else 1}
+	return {"host_dice": [1, 1, 1], "guest_dice": [2, 1, 1], "host_total": 3, "guest_total": 4, "first_side": 1}
+
+
+## 等级限制：联机大厅只允许双方修炼等级相差不超过 1 级。
+func level_limit_error(host_level: int, guest_level: int) -> String:
+	if absi(host_level - guest_level) <= LAN_LEVEL_SPREAD_LIMIT:
+		return ""
+	return "等级限制：双方修炼等级相差不得超过 %d 级（房主 Lv.%d，客人 Lv.%d）。" % [LAN_LEVEL_SPREAD_LIMIT, host_level, guest_level]
+
+
+func room_level_limit_error() -> String:
+	var hlo: Variant = room.get("host_loadout", {})
+	var glo: Variant = room.get("guest_loadout", {})
+	var hl := int((hlo as Dictionary).get("level", 1)) if typeof(hlo) == TYPE_DICTIONARY else 1
+	var gl := int((glo as Dictionary).get("level", 1)) if typeof(glo) == TYPE_DICTIONARY else 1
+	return level_limit_error(hl, gl)
+
+
+func _empty_lan_loadout() -> Dictionary:
+	var b: Dictionary = {}
+	for k in LAN_BONUS_KEYS:
+		b[str(k)] = 0
+	return {"level": 1, "bonuses": b, "pills": []}
+
+
+## 规范化来自本地/远端（不可信）的 loadout：等级 1..12，9 项加成限幅，丹囊最多 60 枚。
+func _sanitize_loadout(raw: Variant) -> Dictionary:
+	var out: Dictionary = _empty_lan_loadout()
+	if typeof(raw) != TYPE_DICTIONARY:
+		return out
+	var d: Dictionary = raw
+	out["level"] = clampi(int(d.get("level", 1)), 1, 12)
+	var rb: Variant = d.get("bonuses", {})
+	if typeof(rb) == TYPE_DICTIONARY:
+		for k in LAN_BONUS_KEYS:
+			(out["bonuses"] as Dictionary)[str(k)] = clampi(int((rb as Dictionary).get(str(k), 0)), -99, 999)
+	var rp: Variant = d.get("pills", [])
+	if typeof(rp) == TYPE_ARRAY:
+		var used: Dictionary = {}
+		for raw_e in (rp as Array):
+			if typeof(raw_e) != TYPE_DICTIONARY:
+				continue
+			var e: Dictionary = raw_e
+			var pid := _clean_text(e.get("id", ""), "", 64)
+			if pid == "":
+				continue
+			var uid := _clean_text(e.get("uid", ""), "", 64)
+			if uid == "" or used.has(uid):
+				uid = "lanp%d" % (out["pills"] as Array).size()
+			used[uid] = true
+			(out["pills"] as Array).append({"uid": uid, "id": pid, "quality": clampi(int(e.get("quality", 0)), 0, 3)})
+			if (out["pills"] as Array).size() >= 60:
+				break
+	return out
+
+
+func _sanitize_dice(raw: Variant) -> Array:
+	var out: Array = []
+	if typeof(raw) != TYPE_ARRAY:
+		return out
+	for v in (raw as Array):
+		if not (typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT):
+			return []
+		var d := int(v)
+		if d < 1 or d > 6:
+			return []
+		out.append(d)
+	if out.size() != LAN_DICE_PER_SIDE:
+		return []
+	return out
 
 
 ## 任何状态都可调用：关闭连接、停止发现、清理房间与状态；不给自己发 peer_left。
@@ -360,7 +490,7 @@ func host_return_room() -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func rpc_hello(guest_name, guest_hero) -> void:
+func rpc_hello(guest_name, guest_hero, guest_loadout = {}) -> void:
 	if not is_host or not multiplayer.is_server() or phase == "idle":
 		return
 	var sender := multiplayer.get_remote_sender_id()
@@ -368,12 +498,14 @@ func rpc_hello(guest_name, guest_hero) -> void:
 		return
 	var gname := _clean_text(guest_name, "无名侠客", 24)
 	var ghero := _clean_text(guest_hero, "mo", 24)
+	var gload := _sanitize_loadout(guest_loadout)
 
 	if _guest_peer_id != 0 and sender == _guest_peer_id:
 		# 当前客人重发 hello：仅房间阶段按最新资料重新同步。
 		if phase == "in_room":
 			room["guest_name"] = gname
 			room["guest_hero"] = ghero
+			room["guest_loadout"] = gload
 			_push_room_to_guest()
 		return
 
@@ -383,11 +515,20 @@ func rpc_hello(guest_name, guest_hero) -> void:
 		_pending_peers[sender] = Time.get_ticks_msec() + 300
 		return
 
+	var host_lo: Variant = room.get("host_loadout", {})
+	var host_level := int((host_lo as Dictionary).get("level", 1)) if typeof(host_lo) == TYPE_DICTIONARY else 1
+	var level_err := level_limit_error(host_level, int(gload.get("level", 1)))
+	if level_err != "":
+		rpc_id(sender, "rpc_rejected", level_err)
+		_pending_peers[sender] = Time.get_ticks_msec() + 300
+		return
+
 	_pending_peers.erase(sender)
 	_guest_peer_id = sender
 	room["guest_name"] = gname
 	room["guest_hero"] = ghero
 	room["guest_ready"] = false
+	room["guest_loadout"] = gload
 	room["has_guest"] = true
 	room["status"] = "waiting"
 	_push_room_to_guest()
@@ -472,6 +613,17 @@ func rpc_set_ready(ready) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
+func rpc_set_loadout(loadout) -> void:
+	if not is_host or not multiplayer.is_server() or phase != "in_room":
+		return
+	var sender := multiplayer.get_remote_sender_id()
+	if _guest_peer_id == 0 or sender != _guest_peer_id:
+		return
+	room["guest_loadout"] = _sanitize_loadout(loadout)
+	_push_room_to_guest()
+
+
+@rpc("any_peer", "call_remote", "reliable")
 func rpc_start_battle(config) -> void:
 	if multiplayer.is_server():
 		return
@@ -481,16 +633,41 @@ func rpc_start_battle(config) -> void:
 		return
 	if typeof(config) != TYPE_DICTIONARY:
 		return
+	var cd: Dictionary = config
+	var host_lo := _sanitize_loadout(cd.get("host_loadout", {}))
+	var guest_lo := _sanitize_loadout(cd.get("guest_loadout", {}))
+	if level_limit_error(int(host_lo.get("level", 1)), int(guest_lo.get("level", 1))) != "":
+		return
+	var host_dice := _sanitize_dice(cd.get("host_dice", null))
+	var guest_dice := _sanitize_dice(cd.get("guest_dice", null))
+	if host_dice.is_empty() or guest_dice.is_empty():
+		return
+	var hs := 0
+	var gs := 0
+	for v in host_dice:
+		hs += int(v)
+	for v in guest_dice:
+		gs += int(v)
+	if hs == gs:
+		return
+	var first_side := 0 if hs > gs else 1
 	var cfg := {
-		"host_name": _clean_text(config.get("host_name", ""), "", 24),
-		"host_hero": _clean_text(config.get("host_hero", "mo"), "mo", 24),
-		"guest_name": _clean_text(config.get("guest_name", ""), "", 24),
-		"guest_hero": _clean_text(config.get("guest_hero", "mo"), "mo", 24),
+		"host_name": _clean_text(cd.get("host_name", ""), "", 24),
+		"host_hero": _clean_text(cd.get("host_hero", "mo"), "mo", 24),
+		"guest_name": _clean_text(cd.get("guest_name", ""), "", 24),
+		"guest_hero": _clean_text(cd.get("guest_hero", "mo"), "mo", 24),
+		"host_loadout": host_lo,
+		"guest_loadout": guest_lo,
+		"host_dice": host_dice,
+		"guest_dice": guest_dice,
+		"first_side": first_side,
 	}
 	room["host_name"] = cfg["host_name"]
 	room["host_hero"] = cfg["host_hero"]
 	room["guest_name"] = cfg["guest_name"]
 	room["guest_hero"] = cfg["guest_hero"]
+	room["host_loadout"] = host_lo.duplicate(true)
+	room["guest_loadout"] = guest_lo.duplicate(true)
 	room["status"] = "battle"
 	phase = "in_battle"
 	room_changed.emit(room.duplicate(true))
@@ -591,6 +768,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	room["guest_name"] = ""
 	room["guest_hero"] = ""
 	room["guest_ready"] = false
+	room["guest_loadout"] = {}
 	room["has_guest"] = false
 	room["status"] = "waiting"
 	if phase == "in_battle":
@@ -607,7 +785,7 @@ func _on_connected_to_server() -> void:
 		return
 	if not multiplayer.has_multiplayer_peer():
 		return
-	rpc_id(1, "rpc_hello", my_name, my_hero)
+	rpc_id(1, "rpc_hello", my_name, my_hero, my_loadout.duplicate(true))
 	status_changed.emit("已连接房主，正在进入房间…")
 
 
@@ -716,6 +894,8 @@ func _normalize_room(data: Dictionary) -> Dictionary:
 		"guest_ready": bool(data.get("guest_ready", false)),
 		"has_guest": bool(data.get("has_guest", false)),
 		"status": str(data.get("status", "waiting")),
+		"host_loadout": _sanitize_loadout(data.get("host_loadout", {})),
+		"guest_loadout": _sanitize_loadout(data.get("guest_loadout", {})),
 	}
 	if data.has("local_ips") and typeof(data["local_ips"]) == TYPE_ARRAY:
 		out["local_ips"] = (data["local_ips"] as Array).duplicate(true)

@@ -32,6 +32,8 @@ func _ready() -> void:
     Net.room_changed.connect(_on_room_changed_sig)
     Net.phase_changed.connect(_on_phase_changed_sig)
     Net.discovery_changed.connect(_on_discovery_changed_sig)
+    # v2.0.0：进入/回到房间时刷新自己的联机 loadout（升级属性/装备/灵宝/穴窍 + 丹囊快照）。
+    Net.set_my_loadout(GameState.get_lan_loadout())
     _rebuild()
 
 func _on_room_changed_sig(_r: Dictionary) -> void:
@@ -100,7 +102,7 @@ func _paint_topbar(title_text: String, subtitle: String) -> void:
     add_child(sub)
 
 func _build_entry() -> void:
-    _paint_topbar("同袍论剑", "局域网双人对战 · 两盏灯，两柄剑，一场不分上下的切磋")
+    _paint_topbar("同袍论剑", "局域网双人对战 · 三骰定先手 · 携修行入局")
     var back := UIStyle.button("返回落雁镇", "ghost", 20, 138)
     back.position = Vector2(22, 24)
     back.size = Vector2(138, 44)
@@ -125,7 +127,7 @@ func _build_entry() -> void:
     var sp := Control.new()
     sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     nr.add_child(sp)
-    nr.add_child(UIStyle.label("同一局域网 · 最多两人 · 房主先手", 19, UIStyle.C_GOLD))
+    nr.add_child(UIStyle.label("同一局域网 · 最多两人 · 三骰定先手", 19, UIStyle.C_GOLD))
 
     # 创立房间
     var hp := UIStyle.panel(18, Color(0.028, 0.043, 0.06, 0.93), Color(0.45, 0.38, 0.26, 0.86), 2)
@@ -141,12 +143,12 @@ func _build_entry() -> void:
     var hdesc := UIStyle.vbox(2)
     hdesc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     hdesc.add_child(UIStyle.label("摆下两盏灯，一壶酒，等一位同袍。", 23, UIStyle.C_PARCH))
-    hdesc.add_child(UIStyle.label("你将成为房主、先手出招；房间最多容纳两位侠客。", 18, UIStyle.C_MIST, null, HORIZONTAL_ALIGNMENT_LEFT, false, true))
+    hdesc.add_child(UIStyle.label("你将成为房主，可任选命格；开局三骰定先手，房间最多两位侠客。", 18, UIStyle.C_MIST, null, HORIZONTAL_ALIGNMENT_LEFT, false, true))
     hh.add_child(hdesc)
     hv.add_child(hh)
     hv.add_child(UIStyle.label("① 创建房间后，把界面上的局域网地址告诉好友。", 19, UIStyle.C_BONE))
     hv.add_child(UIStyle.label("② 好友刷新附近房间，或输入地址来加入你的房间。", 19, UIStyle.C_BONE))
-    hv.add_child(UIStyle.label("③ 双方各选命格并准备，由房主点「开始对局」。", 19, UIStyle.C_BONE))
+    hv.add_child(UIStyle.label("③ 双方各选命格并准备，由房主点「开始对局」，三骰定先手。", 19, UIStyle.C_BONE))
     var ips := Net.get_local_ips()
     var ip_panel := UIStyle.panel(8, Color(0.035, 0.052, 0.065, 0.86), Color(0.4, 0.35, 0.25, 0.55), 1, false)
     var ip_h := UIStyle.hbox(6)
@@ -211,11 +213,11 @@ func _build_entry() -> void:
     jv.add_child(UIStyle.label("本机双开测试可填 127.0.0.1；也可直接点击上方发现的房间加入。", 17, UIStyle.C_DIM))
     jv.add_child(UIStyle.label("若局域网广播被防火墙拦截，请向房主索要 IP 手动加入。", 17, UIStyle.C_DIM))
 
-    var foot1 := UIStyle.label("同一 Wi-Fi / 局域网  ·  房主先手  ·  最多两人  ·  ENet UDP 28777  /  发现端口 28778", 18, UIStyle.C_MIST, null, HORIZONTAL_ALIGNMENT_CENTER)
+    var foot1 := UIStyle.label("同一 Wi-Fi / 局域网  ·  三骰定先手（各三枚）  ·  最多两人  ·  ENet UDP 28777  /  发现端口 28778", 18, UIStyle.C_MIST, null, HORIZONTAL_ALIGNMENT_CENTER)
     foot1.position = Vector2(140, 622)
     foot1.size = Vector2(1000, 26)
     add_child(foot1)
-    var foot2 := UIStyle.label("切磋公平：双方使用各自命格的基础气血与被动，不携带丹药、不启用周天加成。", 18, UIStyle.C_DIM, null, HORIZONTAL_ALIGNMENT_CENTER)
+    var foot2 := UIStyle.label("切磋携带：各自装备、丹药、修炼等级与穴窍加成；等级限制：双方修炼等级相差 ≤ 1 级。", 18, UIStyle.C_DIM, null, HORIZONTAL_ALIGNMENT_CENTER)
     foot2.position = Vector2(140, 650)
     foot2.size = Vector2(1000, 26)
     add_child(foot2)
@@ -266,7 +268,7 @@ func _on_create_pressed() -> void:
         hc = GameState.get_hero_id()
     if not GameData.HEROES.has(hc):
         hc = "mo"
-    var res: Dictionary = Net.host_room(nm, hc)
+    var res: Dictionary = Net.host_room(nm, hc, "", GameState.get_lan_loadout())
     if not res.get("ok", false):
         app.toast(str(res.get("error", "无法创建房间")), "warn")
         Audio.play_sfx("error")
@@ -292,7 +294,7 @@ func _join_by_ip(ip: String) -> void:
     var hc := _hero_choice
     if not GameData.HEROES.has(hc):
         hc = "mo"
-    var res: Dictionary = Net.join_room(ip, nm, hc)
+    var res: Dictionary = Net.join_room(ip, nm, hc, GameState.get_lan_loadout())
     if not res.get("ok", false):
         app.toast(str(res.get("error", "无法加入房间")), "warn")
         Audio.play_sfx("error")
@@ -466,11 +468,11 @@ func _build_room() -> void:
     v1.position = Vector2(514, 374)
     v1.size = Vector2(252, 28)
     add_child(v1)
-    var v2 := UIStyle.label("房主先手 · 客人后手\n切磋不携丹药 · 不启周天", 17, UIStyle.C_MIST, null, HORIZONTAL_ALIGNMENT_CENTER)
+    var v2 := UIStyle.label("三骰定先手 · 双方各掷三次\n携装备丹药与修炼加成", 17, UIStyle.C_MIST, null, HORIZONTAL_ALIGNMENT_CENTER)
     v2.position = Vector2(514, 408)
     v2.size = Vector2(252, 50)
     add_child(v2)
-    var v3 := UIStyle.label("胜负之外，唯留侠名。", 17, Color(0.68, 0.66, 0.58, 0.7), null, HORIZONTAL_ALIGNMENT_CENTER)
+    var v3 := UIStyle.label("等级限制：修炼等级差 ≤ 1 级", 16, Color(0.68, 0.66, 0.58, 0.7), null, HORIZONTAL_ALIGNMENT_CENTER)
     v3.position = Vector2(514, 470)
     v3.size = Vector2(252, 24)
     add_child(v3)
@@ -542,6 +544,13 @@ func _ignore_mouse(node: Node) -> void:
     for c in node.get_children():
         _ignore_mouse(c)
 
+func _level_name(lvl: int) -> String:
+    for row in ExpansionData.CULTIVATION_LEVELS:
+        if int((row as Dictionary).get("level", 0)) == lvl:
+            return str((row as Dictionary).get("name", ""))
+    return ""
+
+
 func _make_seat(is_host_seat: bool, x: float) -> PanelContainer:
     var local := (is_host_seat and Net.is_host) or ((not is_host_seat) and not Net.is_host)
     var has_guest := bool(_room.get("has_guest", false))
@@ -550,6 +559,11 @@ func _make_seat(is_host_seat: bool, x: float) -> PanelContainer:
     var hero_id := str(_room.get("host_hero" if is_host_seat else "guest_hero", "mo"))
     var ready := bool(_room.get("host_ready" if is_host_seat else "guest_ready", false))
     var hero: Dictionary = GameData.get_hero(hero_id)
+    var lo_raw: Variant = _room.get("host_loadout" if is_host_seat else "guest_loadout", {})
+    var lo: Dictionary = lo_raw if typeof(lo_raw) == TYPE_DICTIONARY else {}
+    var lvl := int(lo.get("level", 1))
+    var lvl_name := _level_name(lvl)
+    var pill_n := (lo.get("pills", []) as Array).size() if typeof(lo.get("pills", [])) == TYPE_ARRAY else 0
     var accent: Color = Color.from_string(str(hero.get("accent", "#d9d2bd")), UIStyle.C_GOLD_L) if has_player else UIStyle.C_GOLD_D
     var p := UIStyle.panel(14, Color(0.028, 0.043, 0.06, 0.93), Color(0.45, 0.38, 0.26, 0.86) if has_player else Color(0.32, 0.31, 0.27, 0.75), 2)
     p.position = Vector2(x, 154)
@@ -557,9 +571,11 @@ func _make_seat(is_host_seat: bool, x: float) -> PanelContainer:
     var v := UIStyle.vbox(3)
     p.add_child(v)
     var hd := UIStyle.hbox(6)
-    hd.add_child(UIStyle.label("房主 · 先手" if is_host_seat else "客人 · 后手", 20, UIStyle.C_GOLD if is_host_seat else UIStyle.C_JADE_L))
+    hd.add_child(UIStyle.label("房主" if is_host_seat else "客人", 20, UIStyle.C_GOLD if is_host_seat else UIStyle.C_JADE_L))
     if local and has_player:
         hd.add_child(UIStyle.label("· 你", 19, accent))
+    if has_player:
+        hd.add_child(UIStyle.label("· Lv.%d %s · 丹囊 %d 枚" % [lvl, lvl_name, pill_n], 17, UIStyle.C_MIST))
     var sp := Control.new()
     sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     hd.add_child(sp)
