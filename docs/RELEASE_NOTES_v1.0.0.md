@@ -2,7 +2,7 @@
 
 **发布日期**：2026-12-15 · **类型**：Windows x64 + Android arm64 双端发布
 
-![画面总览](../screenshots/00_overview.png)
+![画面总览](../screenshots/00_overview_v11.png)
 
 ## 发布物
 

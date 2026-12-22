@@ -114,3 +114,14 @@ python3 tools/check_public_repo.py
 ```
 
 Re-run before every release, after adding assets or docs, and whenever repository automation changes. Review `git status` and the staged diff before committing; the scanner is a last line of defence, not a replacement for review.
+
+## Post-publication verification (2026-12-23, after the first push)
+
+- Repository created and populated from this audited source tree; first source commit **e693d74**; all initial workflows finished **success** on that commit.
+- Branch protection added to `main`: required status check `test` (strict), pull request required (0 required approvals for the solo maintainer), linear history, conversation resolution, administrators enforced, force pushes and deletions blocked.
+- Secret scanning and push protection are enabled; Dependabot alerts, automated security updates, private vulnerability reporting and dependency graph security features are enabled. Dependabot monitors GitHub Actions only.
+- Actions policy: SHA-pinning is required for every action, default workflow token permissions are read-only and Actions may not approve pull requests. CodeQL default setup is left unconfigured; the repository's pinned CodeQL (actions language) workflow is the code-scanning owner.
+- Non-provider secret scanning patterns and validity checks remain disabled for this personal public repository (the repository API returns them as disabled; the UI may expose them depending on account features).
+- Release **v1.1.0** published with four assets: Windows exe, Android APK, dual-platform zip and `SHA256SUMS.txt`, all uploaded (HTTP 200 from their release download URLs as of this verification).
+- The two repositories are linked both ways: game README/docs → framework repo, and framework README (via PR #1, merged commit d7cdba7) → this game repo; the framework repo home page points here. See [docs/FRAMEWORK.md](FRAMEWORK.md).
+
