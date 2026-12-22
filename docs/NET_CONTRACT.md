@@ -1,3 +1,11 @@
+> **v2.0.0 增补**：
+> - `room` 额外包含 `host_loadout` / `guest_loadout`。
+> - `battle_started(config)` 额外包含 `host_loadout`、`guest_loadout`、`host_dice`、`guest_dice`、`first_side`。
+> - `host_room(player_name, hero_id="mo", room_name="", loadout={})`、`join_room(ip, player_name, hero_id="mo", loadout={})`、`set_my_loadout(loadout)`。
+> - `rpc_hello(guest_name, guest_hero, guest_loadout={})`；新增 `rpc_set_loadout(loadout)`；`rpc_start_battle` 校验 loadout 与三骰并重算 `first_side`。
+> - 新规则：三骰定先手（双方各 3 枚 d6，累计大者先手，平手重掷）；双方携带 loadout；等级限制 `abs(host_level - guest_level) <= 1`。
+> 完整增量见 `docs/V2.0_NOTES.md` 与文末「v2.0.0 协议增量」。
+
 # 局域网联机模块接口契约（Autoload `Net`）
 
 `scripts/autoload/net.gd` 注册为 autoload 名 `Net`（lead 负责 project.godot）。它只负责传输、房间状态与发现，不含 UI。ENet 端口 28777，UDP 局域网发现端口 28778。无外部依赖。
@@ -77,3 +85,32 @@ func host_return_room() -> void                       # 房主调用：重置双
 - 进入 LAN 界面时 `Net.phase` 可能为 idle 或 in_room（从对战返回）；LAN 界面应读 Net.room 并显示房间。
 - 客人开始对局后由其 `battle_started` 处理；发现列表来自 `discovery_changed`。
 - 对战界面要调用 `Net.send_battle_action` 等。
+
+
+## v2.0.0 协议增量
+
+### loadout 形状
+```gdscript
+{"level": 3,
+ "bonuses": {"max_hp": 4, "start_block": 1, "start_regen": 0,
+             "attack_bonus": 0, "first_attack_bonus": 0, "start_strength": 0,
+             "pill_heal": 0, "enemy_start_poison": 0, "draw_bonus": 0},
+ "pills": [{"uid": "p000001", "id": "huichun", "quality": 1}]}
+```
+- `level` 限 1–12；9 项 bonuses 限 -99..999；pills 最多 60 枚、quality 0–3。
+- 房间同步与 start_battle 都会再次 sanitize。
+
+### 三骰
+- `Net.roll_lan_dice()` 返回 `{host_dice:[3], guest_dice:[3], host_total, guest_total, first_side}`，每个骰 1–6，平手整组重掷（不会返回 total 相等）。
+- `start_battle()` 将其附加进 config；`rpc_start_battle` 重新校验骰面并重新计算 `first_side`（0 或 1）。
+- QA 可将 `Net.lan_dice_override` 设为同形字典以固定结果；正常游玩留空。
+
+### 等级限制
+- `Net.LAN_LEVEL_SPREAD_LIMIT := 1`；`Net.level_limit_error(host_level, guest_level)` 返回空串或用户可读中文错误。
+- 客人加入（`rpc_hello`）与房主开局（`start_battle`）两次校验；失败：拒绝加入 / `error_occurred`。
+- 同一个 `rpc_set_loadout` 可在房间内刷新，但下一次 `start_battle` 会再次检查等级。
+
+### 其它
+- `BattleModel` 状态新增：`metas`（双方）、`pill_bags`（双方）、`pill_used_this_turn_sides`、`lan_start_bonus_pending`、`first_side`（已有）。
+- `use_pill(uid, id, quality, side=0)`：LAN 按 uid 从 `pill_bags[side]` 取丹；每回合限一枚；成功后从 snapshot 移除。
+- 联机双方丹囊消耗分别由房主权威结算；客人本地 `GameState.consume_pill` 在收到状态后同步扣除。

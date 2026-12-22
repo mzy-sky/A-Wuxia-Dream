@@ -82,7 +82,7 @@ Scope: current working tree only (no Git history, release assets, or binary meta
 [PASS] Required files: 23/23 present
 [PASS] Forbidden sensitive files and signing directory: none found
 [PASS] export_presets.cfg keystore settings: all 6 present and blank
-[PASS] Text content scan: 379 text files checked, no findings
+[PASS] Text content scan: 383 text files checked, no findings
   note: 1 email match(es) in assets/fonts/licenses/ are allowlisted upstream font copyright notices
 
 PASS: public repository hygiene check passed (exit 0).
@@ -125,3 +125,9 @@ Re-run before every release, after adding assets or docs, and whenever repositor
 - Release **v1.1.0** published with four assets: Windows exe, Android APK, dual-platform zip and `SHA256SUMS.txt`, all uploaded (HTTP 200 from their release download URLs as of this verification).
 - The two repositories are linked both ways: game README/docs → framework repo, and framework README (via PR #1, merged commit d7cdba7) → this game repo; the framework repo home page points here. See [docs/FRAMEWORK.md](FRAMEWORK.md).
 
+## v2.0.0 publication update (2026-12-23)
+
+- v2.0.0 adds LAN triple-dice first turn, per-side loadouts (level, battle bonuses, pill bag) and the level-spread limit. It adds no new signing material, personal data or local paths.
+- `python3 tools/check_public_repo.py` re-run on the v2.0.0 tree: PASS (no findings). The v2.0.0 release notes, README, contracts and QA report were updated and reviewed before the release.
+- The signed export was built from the sanitized source using the maintainer's existing release key outside version control. The uncommitted `release_signing/` directory was removed after export; `export_presets.cfg` is again credential-free in the committed tree.
+- v2.0.0 is published as a GitHub Release with the Windows exe, Android arm64 APK, dual-platform zip and `SHA256SUMS.txt` assets. Repository settings, branch protection, secret scanning and push protection remain enabled from the initial publication.

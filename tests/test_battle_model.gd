@@ -1239,7 +1239,7 @@ func _t_win_lose() -> void:
 # ------------------------------------------------------------
 
 func _t_lan() -> void:
-    _section("J. LAN 模式：setup / active 切换 / public_state / 双方被动 / 无 meta / 无丹药")
+    _section("J. LAN 模式：setup / active 切换 / public_state / 双方被动 / v2.0.0 loadout・丹药・三骰先手")
 
     var lbm = _new_lan("mo", "su", 7)
     _eq(str(lbm.state["mode"]), "lan", "LAN mode=lan")
@@ -1325,6 +1325,19 @@ func _t_lan() -> void:
     _eq((lbm.state["hands"][0] as Array).size(), 5, "LAN 房主新回合抽 5")
     _eq(int(lbm.state["qi"][0]), 3, "LAN 房主新回合内力=3")
 
+    # v2.0.0：三骰定先手可能由客人先手；first_side=1 时客人先登场
+    var lf = _new_lan("mo", "su", 7, {"first_side": 1})
+    _eq(int(lf.state["first_side"]), 1, "LAN first_side=1 保存")
+    _eq(int(lf.state["active"]), 1, "LAN first_side=1：客人先手 active=1")
+    _eq(int(lf.state["round"]), 1, "LAN first_side=1：首回合 round=1")
+    _eq((lf.state["hands"][1] as Array).size(), 5, "LAN 客人先手已抽 5")
+    _eq((lf.state["hands"][0] as Array).size(), 0, "LAN 房主后手：初始手牌 0")
+    var lfre: Dictionary = lf.end_turn()
+    _check(bool(lfre["ok"]), "LAN 客人先手 end_turn 成功")
+    _eq(int(lf.state["active"]), 0, "LAN 客人先手结束后轮房主")
+    _eq(int(lf.state["round"]), 2, "LAN first_side=1 后房主回合 round=2")
+    _eq((lf.state["hands"][0] as Array).size(), 5, "LAN 房主回合开始抽 5")
+
     # LAN 也受定身影响：被跳过的一方自动结束并切回
     var ls1 = _new_lan("mo", "su", 7)
     ls1.state["statuses"][1]["stun"] = 1
@@ -1345,30 +1358,55 @@ func _t_lan() -> void:
     _eq(int(ls2.state["statuses"][0]["stun"]), 0, "LAN 房主 stun 归 0")
     _eq((ls2.state["hands"][1] as Array).size(), 5, "LAN 房主被跳过后客人重新抽 5")
 
-    # LAN 双方英雄被动都生效；meta 完全忽略；无丹药
+    # v2.0.0 LAN：双方英雄被动都生效，并各自携带 loadout（升级后的属性/装备/灵宝/穴窍 + 丹囊）
+    var host_lo := {"level": 3, "bonuses": {"max_hp": 8, "attack_bonus": 5, "first_attack_bonus": 4, "draw_bonus": 2, "start_block": 4, "start_strength": 2, "enemy_start_poison": 3, "start_regen": 2, "pill_heal": 3}, "pills": [{"uid": "h1", "id": "huichun", "quality": 0}, {"uid": "h2", "id": "ningshen", "quality": 1}]}
+    var guest_lo := {"level": 2, "bonuses": {"max_hp": 4, "attack_bonus": 1, "draw_bonus": 1, "start_block": 2, "start_strength": 1, "pill_heal": 2}, "pills": [{"uid": "g1", "id": "huichun", "quality": 1}]}
     var bm2 = BattleModelScript.new()
     bm2.setup({"mode": "lan", "hero_id": "mo", "player_name": "房主", "opp_hero_id": "qing", "opp_name": "客人", "seed": 9,
-        "meta": {"max_hp": 8, "attack_bonus": 5, "first_attack_bonus": 4, "draw_bonus": 2, "start_block": 4, "start_strength": 2, "enemy_start_poison": 3, "start_regen": 2, "pill_heal": 3}})
-    _eq(int(bm2.state["hp"][0]), 70, "LAN 忽略 meta.max_hp（hp 仍 70）")
-    _eq((bm2.state["hands"][0] as Array).size(), 5, "LAN 忽略 meta.draw_bonus（手牌仍 5）")
-    _eq(int(bm2.state["block"][0]), 0, "LAN 忽略 meta.start_block（block 0）")
-    _eq(int(bm2.state["statuses"][0]["strength"]), 0, "LAN 忽略 meta.start_strength")
-    _eq(int(bm2.state["statuses"][0]["regen"]), 0, "LAN 忽略 meta.start_regen")
-    _eq(int(bm2.state["statuses"][1]["poison"]), 0, "LAN 忽略 meta.enemy_start_poison")
+        "host_loadout": host_lo, "guest_loadout": guest_lo})
+    _eq(int(bm2.state["hp"][0]), 78, "LAN host loadout max_hp 8：hp=78")
+    _eq(int(bm2.state["hp"][1]), 70, "LAN guest loadout max_hp 4：hp=70")
+    _eq((bm2.state["hands"][0] as Array).size(), 7, "LAN host loadout draw_bonus 2：手牌 7")
+    _eq(int(bm2.state["block"][0]), 4, "LAN host loadout start_block 4")
+    _eq(int(bm2.state["statuses"][0]["strength"]), 2, "LAN host loadout start_strength 2")
+    _eq(int(bm2.state["statuses"][0]["regen"]), 1, "LAN host loadout start_regen 2 首回合触发后余 1")
+    _eq(int(bm2.state["statuses"][1]["poison"]), 3, "LAN host enemy_start_poison 3")
+    _eq(int((bm2.state["metas"][0] as Dictionary).get("attack_bonus", 0)), 5, "LAN state.metas[0].attack_bonus 5")
+    _eq((bm2.state["pill_bags"][0] as Array).size(), 2, "LAN host 丹囊快照 2 枚")
+    _eq((bm2.state["pill_bags"][1] as Array).size(), 1, "LAN guest 丹囊快照 1 枚")
     var lu: Array = _give(bm2, 0, ["m01"])
     var lr: Dictionary = bm2.play_card(lu[0])
-    _eq(int(_ev(lr["events"], "damage").get("amount", 0)), 12, "LAN side0 mo 被动生效：m01 9+3=12（meta attack_bonus/first 被忽略）")
-    _eq(int(bm2.state["hp"][1]), 66 - 12, "LAN qing 被 m01 打 12：66->54")
+    _eq(int(_ev(lr["events"], "damage").get("amount", 0)), 23, "LAN host loadout 攻击加成：m01 9+3+5+4+2=23")
+    _eq(int(bm2.state["hp"][1]), 70 - 23, "LAN guest 被 m01 打 23：70->47")
+    bm2.state["hp"][0] = 20
+    var up: Dictionary = bm2.use_pill("h1", "", 0, 0)
+    _check(bool(up["ok"]), "LAN host 可服用自己丹囊中的回春丹")
+    _eq(int(bm2.state["hp"][0]), 31, "LAN host 回春丹 q0 8 + pill_heal 3：20->31")
+    _eq((bm2.state["pill_bags"][0] as Array).size(), 1, "LAN host 服用后丹囊 -1")
+    _check(bool(bm2.state["pill_used_this_turn_sides"][0]), "LAN 每回合限一枚：host 已服丹")
+    var after_pill: String = _snap(bm2)
+    var up2: Dictionary = bm2.use_pill("h2", "", 0, 0)
+    _check(not bool(up2["ok"]) and str(up2["error"]).find("本回合") >= 0, "LAN 同回合第二枚丹被拒")
+    _eq(_snap(bm2), after_pill, "LAN 第二枚丹失败不改 state")
+    var wrong: Dictionary = bm2.use_pill("g1", "", 0, 1)
+    _check(not bool(wrong["ok"]) and str(wrong["error"]).find("当前不是你的回合") >= 0, "LAN 非 active 方不能服丹")
+    _eq(_snap(bm2), after_pill, "LAN 非 active 方服丹失败不改 state")
     lr = bm2.end_turn()
-    _eq(int(bm2.state["active"]), 1, "LAN 切到 qing 客人" )
+    _eq(int(bm2.state["active"]), 1, "LAN 切到 qing 客人")
+    _eq(int(bm2.state["round"]), 1, "LAN 客人首回合 round 仍 1")
+    _eq(int(bm2.state["hp"][1]), 44, "LAN guest 首回合中毒 3：47->44")
+    _eq((bm2.state["hands"][1] as Array).size(), 6, "LAN guest loadout draw_bonus 1：抽 6")
+    _eq(int(bm2.state["block"][1]), 4, "LAN guest start_block 2 + qing 首盾 +2 = 4")
+    _eq(int(bm2.state["statuses"][1]["strength"]), 1, "LAN guest start_strength 1")
+    var gp: Dictionary = bm2.use_pill("g1", "", 0, 1)
+    _check(bool(gp["ok"]), "LAN guest 可服用自己丹囊中的回春丹")
+    _eq(int(bm2.state["hp"][1]), 57, "LAN guest 回春丹 q1 11 + pill_heal 2：44->57")
+    _eq((bm2.state["pill_bags"][1] as Array).size(), 0, "LAN guest 服用后丹囊清空")
+    _check(bool(bm2.state["pill_used_this_turn_sides"][1]), "LAN guest 本回合已服丹")
     var lq: Array = _give(bm2, 1, ["q02"])
     lr = bm2.play_card(lq[0])
     _check(bool(lr["ok"]), "LAN 客人 qing 可出牌 q02")
-    _eq(int(bm2.state["block"][1]), 10, "LAN side1 qing 被动生效：q02 8+2=10 护盾")
-    var before_pill: String = _snap(bm2)
-    var lp: Dictionary = bm2.use_pill("px", "huichun", 0)
-    _check(not bool(lp["ok"]) and str(lp["error"]).find("联机") >= 0, "LAN 模式 use_pill 返回错误（含 联机）")
-    _eq(_snap(bm2), before_pill, "LAN use_pill 失败不改 state")
+    _eq(int(bm2.state["block"][1]), 12, "LAN guest 出 q02：4+8=12 护盾")
 
     # 非 active 方手牌 uid 不能出（便利错误文案）
     var lc = _new_lan("mo", "su", 7)

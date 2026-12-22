@@ -1,4 +1,4 @@
-# Android 移动端 · v1.1.0
+# Android 移动端 · v2.0.0
 
 本文档说明《一个武侠梦》Android 版的成品信息、安装方法、移动端适配、构建步骤、签名与验证边界。
 
@@ -6,10 +6,10 @@
 
 | 项目 | 值 |
 |---|---|
-| 文件 | GitHub Release 资产 `A-Wuxia-Dream_v1.1.0_Android_arm64.apk`（本地构建为 `build/一个武侠梦.apk`） |
+| 文件 | GitHub Release 资产 `A-Wuxia-Dream_v2.0.0_Android_arm64.apk`（本地构建为 `build/一个武侠梦.apk`） |
 | 应用名 | 一个武侠梦 |
 | 包名 | `com.wuxiadream.yigewuxiameng` |
-| 版本 | versionName `1.1.0` / versionCode `2` |
+| 版本 | versionName `2.0.0` / versionCode `3` |
 | 大小 | 37,417,653 字节（约 35.7 MiB） |
 | SHA-256 | `88DA23E50D2030E1820633434A50480329408BFE6BF1F294AF9FF643CBB769A5` |
 | 架构 | `arm64-v8a`（64 位 ARM；APK 内含 `libgodot_android.so`、`libc++_shared.so`） |
@@ -73,10 +73,10 @@ godot --headless --path $proj --export-release 'Android' "$proj\build\一个武�
 |---|---|
 | `apksigner verify --verbose --print-certs` | Verifies → v2 true、v3 true、1 signer、DN 为 Wuxia Dream |
 | `zipalign -c -v 4` | Verification successful |
-| `aapt2 dump badging` | package `com.wuxiadream.yigewuxiameng`，versionCode 2，versionName 1.1.0，label 一个武侠梦，minSdk 24，targetSdk 36，native-code `arm64-v8a`，uses-permission 四项正确 |
+| `aapt2 dump badging` | package `com.wuxiadream.yigewuxiameng`，versionCode 3，versionName 2.0.0，label 一个武侠梦，minSdk 24，targetSdk 36，native-code `arm64-v8a`，uses-permission 四项正确 |
 | Manifest xmltree | `screenOrientation=0`、`resizeableActivity=true` |
-| APK ZIP 内容 | 583 条目；`assets/project.binary` + 496 个 assets；`lib/arm64-v8a/libgodot_android.so` 等；压缩后 37.4 MB |
-| 桌面同源回归 | v1.1 全部 1425 条断言：605 规则 + 81 扩展存档 + 328 周目/援手 + 204 LAN 协议 + 64 UI 冒烟（含 3 条 Android 返回键）+ 34 扩展 UI + 16 真实鼠标 + 29 双进程 LAN UI + 64 导出复跑，全部通过 |
+| APK ZIP 内容 | 585 条目；`assets/project.binary` + assets；`lib/arm64-v8a/libgodot_android.so` 等；压缩后约 37.4 MB |
+| 桌面同源回归 | v2.0 全部 1483 条断言：633 规则 + 84 扩展存档 + 328 周目/援手 + 222 LAN 协议 + 64 UI 冒烟（含 3 条 Android 返回键）+ 34 扩展 UI + 16 真实鼠标 + 38 双进程 LAN UI + 64 导出复跑，全部通过 |
 
 ## 7. 尚未验证 / 边界
 
@@ -84,4 +84,4 @@ godot --headless --path $proj --export-release 'Android' "$proj\build\一个武�
 - iOS 未导出（Windows 上无 macOS/Xcode 工具链）。
 - 未制作 AAB，未上架应用商店。
 - 刘海/挖孔屏未使用 `DisplayServer.get_display_safe_area()` 做动态安全区；16:9 画布居中留黑可在多数机型上避开切口。
-- Android 版与 Windows 版版本号一致 `1.1.0`；如日后更新，请递增 `version/code` 与 `version/name`（当前 `export_presets.cfg` 的 Android 预设里为 `version/code=2` / `version/name="1.1.0"`）。v1.1 新增装备/秘境/商肆/事件/周目等系统随同源构建进入 APK，但未在真机复验。
+- Android 版与 Windows 版版本号一致 `2.0.0`；如日后更新，请递增 `version/code` 与 `version/name`（当前 `export_presets.cfg` 的 Android 预设里为 `version/code=3` / `version/name="2.0.0"`）。v2.0 的联机三骰、联机 loadout/丹药与等级限制随同源构建进入 APK，但未在真机复验。

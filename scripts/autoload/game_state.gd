@@ -329,6 +329,16 @@ func get_realm_progress() -> Dictionary:
     out["next_min"] = int(info.get("next_at", -1))
     return out
 
+## v2.0.0：联机 loadout 快照 —— 含修炼等级、全部战斗加成（穴窍/装备/灵宝/修炼等级）与丹囊。
+func get_lan_loadout() -> Dictionary:
+    var info: Dictionary = get_cultivation_info()
+    return {
+        "level": int(info.get("level", get_cultivation_level())),
+        "bonuses": get_battle_bonuses(),
+        "pills": get_pills(),
+    }
+
+
 func get_battle_bonuses() -> Dictionary:
     var out: Dictionary = {}
     for k in BONUS_KEYS:

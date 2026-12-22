@@ -22,11 +22,14 @@ const LAN_BACKGROUND: String = "res://assets/art/backgrounds/battle_bamboo.png"
 const STATUS_KEYS: Array = ["strength", "poison", "vulnerable", "weak", "regen", "stun"]
 const CARD_TYPE_KEYS: Array = ["剑招", "身法", "内功", "符法", "丹术"]
 const CLEANSE_KEYS: Array = ["weak", "vulnerable", "poison"]
+const LAN_BONUS_KEYS: Array = ["max_hp", "start_block", "start_regen", "attack_bonus", "first_attack_bonus", "start_strength", "pill_heal", "enemy_start_poison", "draw_bonus"]
 
 var state: Dictionary = {}
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 var _meta: Dictionary = {}
+## v2.0.0：LAN 双方各自的开局 meta（AI 只用下标 0，与旧 _meta 完全兼容）。
+var _metas: Array = [{}, {}]
 ## 本场敌人数据快照（已合并 enemy_data 覆盖 / ExpansionData.get_enemy 查找）。
 var _enemy_data_cache: Dictionary = {}
 
@@ -41,11 +44,29 @@ func setup(config: Dictionary) -> void:
     if mode != "lan":
         mode = "ai"
     _meta = {}
+    _metas = [{}, {}]
     _enemy_data_cache = {}
     if mode == "ai":
         var raw_meta: Variant = cfg.get("meta", {})
         if typeof(raw_meta) == TYPE_DICTIONARY:
             _meta = (raw_meta as Dictionary).duplicate(true)
+        _metas[0] = _meta.duplicate(true)
+    else:
+        # v2.0.0：LAN 携带各自「升级后的属性 / 装备 / 灵宝 / 穴窍」的合并加成。
+        # 兼容直接传 meta（旧测试/调试）：host_loadout 缺失时以 cfg.meta 作为房主加成。
+        var host_lo_raw: Variant = cfg.get("host_loadout", null)
+        var host_bonus_raw: Variant = null
+        if typeof(host_lo_raw) == TYPE_DICTIONARY:
+            host_bonus_raw = (host_lo_raw as Dictionary).get("bonuses", {})
+        else:
+            host_bonus_raw = cfg.get("meta", {})
+        var guest_lo_raw: Variant = cfg.get("guest_loadout", null)
+        var guest_bonus_raw: Variant = null
+        if typeof(guest_lo_raw) == TYPE_DICTIONARY:
+            guest_bonus_raw = (guest_lo_raw as Dictionary).get("bonuses", {})
+        _metas[0] = _sanitize_lan_bonus(host_bonus_raw)
+        _metas[1] = _sanitize_lan_bonus(guest_bonus_raw)
+        _meta = (_metas[0] as Dictionary).duplicate(true)
     rng = RandomNumberGenerator.new()
     if cfg.has("seed") and cfg["seed"] != null:
         rng.seed = int(cfg["seed"])
@@ -93,6 +114,8 @@ func _blank_state(mode: String) -> Dictionary:
         "enemy_intent": {},
         "winner": -1,
         "pill_used_this_turn": false,
+        "pill_used_this_turn_sides": [false, false],
+        "pill_bags": [[], []],
         "first_sword_used": [false, false],
         "first_block_used": [false, false],
         "first_pill_used": [false, false],
@@ -109,11 +132,53 @@ func _blank_state(mode: String) -> Dictionary:
         "enemy_pattern_index": -1,
         "enemy_last_intent_id": "",
         "meta": _meta.duplicate(true),
+        "metas": [(_metas[0] as Dictionary).duplicate(true), (_metas[1] as Dictionary).duplicate(true)],
+        "lan_start_bonus_pending": [false, false],
     }
 
 
-func _meta_int(key: String) -> int:
-    return int(_meta.get(key, 0))
+## v2.0.0：双方各自读取 meta；AI 调用保持默认 side=0，与旧逻辑完全一致。
+func _meta_int(key: String, side: int = 0) -> int:
+    if side < 0 or side >= _metas.size():
+        return 0
+    return int((_metas[side] as Dictionary).get(key, 0))
+
+
+func _sanitize_lan_bonus(raw: Variant) -> Dictionary:
+    var out: Dictionary = {}
+    if typeof(raw) != TYPE_DICTIONARY:
+        return out
+    var d: Dictionary = raw
+    for k in LAN_BONUS_KEYS:
+        var val := clampi(int(d.get(str(k), 0)), -999, 999)
+        if val != 0:
+            out[str(k)] = val
+    return out
+
+
+func _sanitize_lan_pills(raw_loadout: Variant) -> Array:
+    var out: Array = []
+    if typeof(raw_loadout) != TYPE_DICTIONARY:
+        return out
+    var raw: Variant = (raw_loadout as Dictionary).get("pills", [])
+    if typeof(raw) != TYPE_ARRAY:
+        return out
+    var used_uids: Dictionary = {}
+    for raw_e in (raw as Array):
+        if typeof(raw_e) != TYPE_DICTIONARY:
+            continue
+        var e: Dictionary = raw_e
+        var pid := str(e.get("id", ""))
+        if not GameDataScript.PILLS.has(pid):
+            continue
+        var uid := str(e.get("uid", ""))
+        if uid == "" or used_uids.has(uid):
+            uid = "lanp%d_%s" % [out.size(), pid]
+        used_uids[uid] = true
+        out.append({"uid": uid, "id": pid, "quality": clampi(int(e.get("quality", 0)), 0, 3)})
+        if out.size() >= 60:
+            break
+    return out
 
 
 func _build_deck(side: int, hero: Dictionary) -> Array:
@@ -238,39 +303,47 @@ func _setup_lan(cfg: Dictionary) -> void:
         oname = str(opp.get("name", opp_id))
     var hqi: int = int(hero.get("qi", DEFAULT_MAX_QI))
     var oqi: int = int(opp.get("qi", DEFAULT_MAX_QI))
+    var first_side: int = 1 if int(cfg.get("first_side", 0)) == 1 else 0
     state["mode"] = "lan"
     state["heroes"] = [hero_id, opp_id]
     state["names"] = [pname, oname]
     state["faces"] = [str(hero.get("face", "")), str(opp.get("face", ""))]
     state["enemy_id"] = ""
     state["background"] = LAN_BACKGROUND
-    state["hp"] = [int(hero.get("hp", 70)), int(opp.get("hp", 70))]
-    state["max_hp"] = [int(hero.get("hp", 70)), int(opp.get("hp", 70))]
+    state["first_side"] = first_side
+    state["hp"] = [maxi(1, int(hero.get("hp", 70)) + _meta_int("max_hp", 0)), maxi(1, int(opp.get("hp", 70)) + _meta_int("max_hp", 1))]
+    state["max_hp"] = (state["hp"] as Array).duplicate()
     state["max_qi"] = [hqi, oqi]
+    state["pill_bags"] = [_sanitize_lan_pills(cfg.get("host_loadout", {})), _sanitize_lan_pills(cfg.get("guest_loadout", {}))]
     state["draw_pile"][0] = _build_deck(0, hero)
     state["draw_pile"][1] = _build_deck(1, opp)
     _shuffle_array(state["draw_pile"][0] as Array)
     _shuffle_array(state["draw_pile"][1] as Array)
     var ev: Array = []
-    _begin_turn(0, ev)
+    state["lan_start_bonus_pending"] = [true, true]
+    if first_side == 1:
+        state["round"] = 1
+    _begin_turn(first_side, ev)
+    _append_log("三骰已定：%s 先手。" % str(state["names"][first_side]))
     _sync_hand_counts()
 
 
 ## 开局 meta 状态：在初始 turn_start 结算之后、首回合可操作前发放。
 ## （避免 start_block 被「回合开始清空 block」清掉；start_regen 也不在满血时白白消耗一层。）
-func _apply_start_bonuses(events: Array) -> void:
-    var st: int = _meta_int("start_strength")
-    if st > 0:
-        _add_status(0, "strength", st, events)
-    var rg: int = _meta_int("start_regen")
-    if rg > 0:
-        _add_status(0, "regen", rg, events)
-    var sb: int = _meta_int("start_block")
-    if sb > 0:
-        _gain_block(0, sb, events, "start_block")
-    var ep: int = _meta_int("enemy_start_poison")
-    if ep > 0:
-        _add_status(1, "poison", ep, events)
+func _apply_start_bonuses(events: Array, sides: Array = [0]) -> void:
+    for side in sides:
+        var st: int = _meta_int("start_strength", side)
+        if st > 0:
+            _add_status(side, "strength", st, events)
+        var rg: int = _meta_int("start_regen", side)
+        if rg > 0:
+            _add_status(side, "regen", rg, events)
+        var sb: int = _meta_int("start_block", side)
+        if sb > 0:
+            _gain_block(side, sb, events, "start_block")
+        var ep: int = _meta_int("enemy_start_poison", side)
+        if ep > 0:
+            _add_status(1 - side, "poison", ep, events)
 
 
 # ============================================================
@@ -662,42 +735,71 @@ func _defeat_enemy_ally(events: Array) -> void:
     _append_log("敌方援手%s倒下了。" % ally_name)
 
 
-func use_pill(pill_uid: String, pill_id: String, quality: int) -> Dictionary:
+func use_pill(pill_uid: String, pill_id: String, quality: int, side: int = 0) -> Dictionary:
     if state.is_empty():
         return _fail("尚未开始战斗")
-    if str(state["mode"]) != "ai":
-        return _fail("联机模式不能使用丹药")
+    var mode: String = str(state["mode"])
+    if mode != "ai" and mode != "lan":
+        return _fail("当前模式不能使用丹药")
+    if side < 0 or side > 1:
+        return _fail("丹药服用者无效")
+    if mode == "ai" and side != 0:
+        return _fail("当前不是你的回合")
     if int(state["winner"]) != -1:
         return _fail("战斗已结束")
-    if int(state["active"]) != 0:
+    if int(state["active"]) != side:
         return _fail("当前不是你的回合")
-    if bool(state["pill_used_this_turn"]):
+    if bool(state["pill_used_this_turn_sides"][side]):
         return _fail("本回合已服用过丹药")
     var q: int = int(quality)
-    if q < 0 or q > 3:
-        return _fail("丹药品质无效")
-    if not GameDataScript.PILLS.has(pill_id):
+    var use_uid: String = pill_uid
+    var use_id: String = pill_id
+    if mode == "lan":
+        # v2.0.0：LAN 丹药来自各自 loadout 的丹囊快照；由 uid 查 id/品质，用后从快照移除。
+        var bag: Array = (state.get("pill_bags", [[], []]) as Array)[side]
+        var found: Dictionary = {}
+        for raw_e in bag:
+            if typeof(raw_e) == TYPE_DICTIONARY and str((raw_e as Dictionary).get("uid", "")) == pill_uid:
+                found = (raw_e as Dictionary).duplicate(true)
+                break
+        if found.is_empty():
+            return _fail("丹囊中没有这枚丹药")
+        use_uid = str(found.get("uid", pill_uid))
+        use_id = str(found.get("id", ""))
+        q = int(found.get("quality", 0))
+        var remain: Array = []
+        for raw_e in bag:
+            if typeof(raw_e) != TYPE_DICTIONARY or str((raw_e as Dictionary).get("uid", "")) != use_uid:
+                remain.append(raw_e)
+        (state["pill_bags"] as Array)[side] = remain
+    else:
+        if q < 0 or q > 3:
+            return _fail("丹药品质无效")
+    if not GameDataScript.PILLS.has(use_id):
         return _fail("丹药不存在")
-    var pill: Dictionary = GameDataScript.PILLS[pill_id] as Dictionary
-    var pill_name: String = str(pill.get("name", pill_id))
+    var pill: Dictionary = GameDataScript.PILLS[use_id] as Dictionary
+    var pill_name: String = str(pill.get("name", use_id))
     var qnames: Array = GameDataScript.QUALITY_NAMES as Array
     var qname: String = str(qnames[q]) if q < qnames.size() else str(q)
     var events: Array = []
-    events.append({"type": "pill", "side": 0, "pill_uid": str(pill_uid), "pill_id": pill_id, "name": pill_name, "quality": q, "quality_name": qname})
-    var was_first: bool = not bool(state["first_pill_used"][0])
-    state["pill_used_this_turn"] = true
-    state["first_pill_used"][0] = true
+    events.append({"type": "pill", "side": side, "pill_uid": use_uid, "pill_id": use_id, "name": pill_name, "quality": q, "quality_name": qname})
+    var was_first: bool = not bool(state["first_pill_used"][side])
+    state["pill_used_this_turn_sides"][side] = true
+    if side == 0:
+        state["pill_used_this_turn"] = true
+    state["first_pill_used"][side] = true
     var effect_start: int = events.size()
-    var effects: Array = GameDataScript.get_pill_effects(pill_id, q)
-    _apply_effects(effects, 0, events, {"source": "pill", "pill_id": pill_id})
+    var effects: Array = GameDataScript.get_pill_effects(use_id, q)
+    _apply_effects(effects, side, events, {"source": "pill", "pill_id": use_id})
     if int(state["winner"]) == -1:
-        if was_first and str(state["heroes"][0]) == "su":
-            _heal(0, 2, events, "su_passive")
-        var bonus: int = _meta_int("pill_heal")
+        if was_first and str(state["heroes"][side]) == "su":
+            _heal(side, 2, events, "su_passive")
+        var bonus: int = _meta_int("pill_heal", side)
         if bonus > 0:
-            _heal(0, bonus, events, "pill_heal")
-    var summary: String = _summary_from_events(events.slice(effect_start), 0)
-    var log_line: String = "你服用【%s】（%s）" % [pill_name, qname]
+            _heal(side, bonus, events, "pill_heal")
+    var summary: String = _summary_from_events(events.slice(effect_start), side)
+    var actor_label: String = "你" if (mode == "ai") else str(state["names"][side])
+    var log_line: String = "%s服用【%s】（%s）" % [actor_label, pill_name, qname]
     if summary != "":
         log_line += "，" + summary
     _append_log(log_line + "。")
@@ -705,7 +807,6 @@ func use_pill(pill_uid: String, pill_id: String, quality: int) -> Dictionary:
         _append_log(_game_over_text(int(state["winner"])))
     _sync_hand_counts()
     return {"ok": true, "error": "", "events": events, "state": state}
-
 
 # ============================================================
 # 回合流程
@@ -717,6 +818,7 @@ func _reset_turn_state(side: int) -> void:
     state["first_pill_used"][side] = false
     state["cards_played_this_turn"][side] = 0
     state["types_played_this_turn"][side] = _empty_type_counts()
+    state["pill_used_this_turn_sides"][side] = false
     if side == 0:
         state["pill_used_this_turn"] = false
 
@@ -731,6 +833,9 @@ func _begin_turn(side: int, events: Array) -> bool:
     events.append({"type": "turn_start", "side": side, "round": int(state["round"])})
     _append_log("—— 第 %d 回合 · %s的回合 ——" % [int(state["round"]), _side_label(side)])
     state["block"][side] = 0
+    if str(state["mode"]) == "lan" and bool(state["lan_start_bonus_pending"][side]):
+        state["lan_start_bonus_pending"][side] = false
+        _apply_start_bonuses(events, [side])
     var regen: int = int(state["statuses"][side].get("regen", 0))
     if regen > 0:
         var healed: int = _heal(side, regen, events, "regen")
@@ -754,8 +859,11 @@ func _begin_turn(side: int, events: Array) -> bool:
         _finish_turn(side, events)
         return false
     var draw_count: int = BASE_DRAW
-    if side == 0 and str(state["mode"]) == "ai":
-        draw_count += _meta_int("draw_bonus")
+    if str(state["mode"]) == "ai":
+        if side == 0:
+            draw_count += _meta_int("draw_bonus", 0)
+    else:
+        draw_count += _meta_int("draw_bonus", side)
     _draw_cards(side, draw_count, events)
     var old_qi: int = int(state["qi"][side])
     var new_qi: int = int(state["max_qi"][side])
@@ -899,13 +1007,19 @@ func _calc_attack_damage(value: int, actor: int, target: int, first_attack: bool
         x = int(floor(float(x) * 0.75))
     if int(state["statuses"][target].get("vulnerable", 0)) > 0:
         x = int(floor(float(x) * 1.5))
-    if actor == 0 and str(state["mode"]) == "ai":
-        x += _meta_int("attack_bonus")
+    if str(state["mode"]) == "ai":
+        if actor == 0:
+            x += _meta_int("attack_bonus", 0)
+    else:
+        x += _meta_int("attack_bonus", actor)
     if first_attack:
         if str(state["heroes"][actor]) == "mo":
             x += 3
-        if actor == 0 and str(state["mode"]) == "ai":
-            x += _meta_int("first_attack_bonus")
+        if str(state["mode"]) == "ai":
+            if actor == 0:
+                x += _meta_int("first_attack_bonus", 0)
+        else:
+            x += _meta_int("first_attack_bonus", actor)
     return max(0, x)
 
 

@@ -1,3 +1,5 @@
+> **v2.0.0 增补**：Net 新增三骰与 loadout 协议（`host_dice`/`guest_dice`/`first_side`、`host_loadout`/`guest_loadout`、`rpc_set_loadout`、等级限制）。最新 `tests/run_lan_test.ps1` 结果为 **222 PASS / 0 FAIL**（v1.1 为 204）。下文第 1 节接口列表是 v1.1 版本说明；v2 完整增量见 `docs/V2.0_NOTES.md` / `docs/NET_CONTRACT.md`。
+
 # 局域网联机 Net — 实现与自测记录
 
 日期：2026-12-15  

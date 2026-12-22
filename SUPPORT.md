@@ -9,7 +9,8 @@ Start with these resources:
 - [README](README.md) — overview, gameplay, builds, and source instructions (Chinese, with an English summary)
 - [Mobile guide](docs/MOBILE.md) — Android build, signing, and verification notes
 - [QA report](docs/QA_REPORT.md) — test coverage, reproduction commands, and known boundaries
-- [v1.1.0 release notes](docs/RELEASE_NOTES_v1.1.0.md) — release contents and limitations
+- [v2.0.0 release notes](docs/RELEASE_NOTES_v2.0.0.md) — latest release contents and limitations
+- [v2.0.0 LAN changes](docs/V2.0_NOTES.md) — triple-dice first turn, carried loadouts and level limit
 - [Public audit](docs/PUBLIC_AUDIT.md) — sanitation and repository hygiene record
 - [Card Battle Framework repository](https://github.com/mzy-sky/A-Wuxia-Dream-An-Open-Source-Turn-Based-Card-Battle-Game-Development-Framework) — the generic battle framework behind the game
 

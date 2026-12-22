@@ -1,3 +1,5 @@
+> **v2.0.0 增补**：局域网现在支持三骰定先手（双方各 3 枚 d6，总点大者先手）与双方 loadout（按方 `metas`、`pill_bags`；`use_pill` 支持 side 0/1）。下文 v1.1 中「LAN 忽略 meta / 禁用丹药」等描述已被 v2 取代；请以 `docs/V2.0_NOTES.md` 与 `docs/CORE_CONTRACT.md` 为准。
+
 # 战斗核心 BattleModel / EnemyAI 实现说明（CORE_NOTES）
 
 > 对应契约：`docs/CORE_CONTRACT.md`。本文记录实现、事件语义、测试结果，以及契约里没有钉死、

@@ -109,7 +109,7 @@ func _build() -> void:
     ver_panel.add_child(vr)
     add_child(ver_panel)
 
-    var foot := UIStyle.label("WUXIA DREAM   ·   v1.1.0   ·   MADE WITH GODOT 4", 16, Color(0.62, 0.64, 0.59, 0.75))
+    var foot := UIStyle.label("WUXIA DREAM   ·   v2.0.0   ·   MADE WITH GODOT 4", 16, Color(0.62, 0.64, 0.59, 0.75))
     foot.position = Vector2(780, 684)
     foot.size = Vector2(468, 24)
     foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

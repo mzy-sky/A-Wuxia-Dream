@@ -621,6 +621,9 @@ func _run_lan_host() -> void:
     print("[LANHOST] begin")
     GameState.new_game("mo", "房主甲")
     GameState.mark_tutorial_seen()
+    GameState.add_fate(20)
+    GameState.add_pill("huichun", 0)
+    Net.lan_dice_override = {"host_dice": [6, 6, 6], "guest_dice": [1, 1, 1], "host_total": 18, "guest_total": 3, "first_side": 0}
     app.show_screen("lan", {}, false)
     await _wait(1.0)
     _check(app.current_name == "lan" and app.current_screen._mode == "entry", "lanhost: entry")
@@ -650,9 +653,19 @@ func _run_lan_host() -> void:
     if app.current_name != "battle":
         return
     var bs = app.current_screen
+    var host_dice_ready := await _wait_until(func(): return bs._lan_dice_panel != null, 4.0)
+    _check(host_dice_ready, "lanhost: 3-dice panel opens before battle")
+    if host_dice_ready:
+        var hdp = bs._lan_dice_panel
+        _check(hdp.host_dice == [6, 6, 6] and hdp.guest_dice == [1, 1, 1] and int(hdp.first_side) == 0, "lanhost: receives both 3-dice rolls and first_side")
+        await _shot("qa_lan_dice_host")
+        hdp._on_confirm_pressed()
+        await _wait(0.8)
+    _check(bs._lan_started, "lanhost: battle unlocked after dice confirmation")
     await _shot("qa_lan_battle_host")
     _check(bs._is_lan and bs._is_host and bs._local_side == 0, "lanhost: host side 0")
-    _check(int(bs._state.hp[0]) == 70 and int(bs._state.hp[1]) == 62, "lanhost: base hp 70 vs 62")
+    _check(int(bs._state.hp[0]) == 72 and int(bs._state.hp[1]) == 66, "lanhost: loadout hp (Lv2 mo 72 vs Lv3 su 66)")
+    _check(bs._state.pill_bags[0].size() == 1 and bs._state.pill_bags[1].size() == 1, "lanhost: both pill bags carried into state")
     _check(bs._hand_views.size() == 5 and int(bs._state.active) == 0, "lanhost: opening turn host")
     var cv: CardView = _find_affordable_card(bs, false)
     if cv != null:
@@ -704,6 +717,8 @@ func _run_lan_client() -> void:
     print("[LANCLIENT] begin")
     GameState.new_game("su", "客人乙")
     GameState.mark_tutorial_seen()
+    GameState.add_fate(50)
+    GameState.add_pill("ningshen", 1)
     await _wait(2.0)
     app.show_screen("lan", {}, false)
     await _wait(0.9)
@@ -732,11 +747,22 @@ func _run_lan_client() -> void:
         return
     var bs = app.current_screen
     _check(bs._is_lan and not bs._is_host and bs._local_side == 1, "lanclient: guest side 1")
+    var guest_dice_ready := await _wait_until(func(): return bs._lan_dice_panel != null, 4.0)
+    _check(guest_dice_ready, "lanclient: 3-dice panel opens before battle")
+    if guest_dice_ready:
+        var gdp = bs._lan_dice_panel
+        _check(gdp.host_dice == [6, 6, 6] and gdp.guest_dice == [1, 1, 1] and int(gdp.first_side) == 0, "lanclient: same 3-dice result received")
+        await _shot("qa_lan_dice_guest")
+        gdp._on_confirm_pressed()
+        await _wait(0.5)
+    _check(bs._lan_started, "lanclient: battle unlocked after dice confirmation")
     var gotstate := await _wait_until(func(): return bs._guest_state_ready, 18.0)
     _check(gotstate, "lanclient: initial state received")
     if not gotstate:
         return
     _check(bs._state.heroes == ["mo", "su"], "lanclient: hero ids synced")
+    _check(int(bs._state.hp[0]) == 72 and int(bs._state.hp[1]) == 66, "lanclient: loadout hp synced (72 vs 66)")
+    _check(bs._state.pill_bags[0].size() == 1 and bs._state.pill_bags[1].size() == 1, "lanclient: both pill bags synced")
     await _shot("qa_lan_battle_guest")
     var myturn := await _wait_until(func(): return bs._guest_state_ready and int(bs._state.active) == 1 and bs._local_can_act(), 22.0)
     _check(myturn, "lanclient: guest turn arrived")

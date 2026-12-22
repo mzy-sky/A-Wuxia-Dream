@@ -11,6 +11,8 @@ var _is_host: bool = true
 var _local_side: int = 0
 var _enemy_id: String = "e1"
 var _lan_config: Dictionary = {}
+var _lan_started: bool = false
+var _lan_dice_panel: Control = null
 var _content: Control
 var _fx_layer: Control
 var _hand_views: Array = []
@@ -89,16 +91,6 @@ func _ready() -> void:
         _local_side = 0 if _is_host else 1
         _lan_config = screen_params.get("lan_config", {})
         _prepare_lan_placeholder()
-        if _is_host:
-            _bm = BattleModel.new()
-            _bm.setup({
-                "mode": "lan",
-                "hero_id": str(_lan_config.get("host_hero", "mo")),
-                "player_name": str(_lan_config.get("host_name", "房主")),
-                "opp_hero_id": str(_lan_config.get("guest_hero", "su")),
-                "opp_name": str(_lan_config.get("guest_name", "客人"))
-            })
-            _state = _bm.state
     else:
         _is_host = true
         _local_side = 0
@@ -139,10 +131,7 @@ func _ready() -> void:
     _refresh()
     _connect_battle_signals()
     if _is_lan:
-        if _is_host:
-            call_deferred("_host_send_initial")
-        else:
-            call_deferred("_start_requesting_state")
+        call_deferred("_open_lan_dice_panel")
     else:
         if int(_state.get("winner", -1)) != -1:
             call_deferred("_show_result")
@@ -160,22 +149,99 @@ func _prepare_lan_placeholder() -> void:
     if d1.is_empty(): d1 = GameData.get_hero("su"); h1 = "su"
     _hero = d0
     _enemy = d1
+    var fs := clampi(int(_lan_config.get("first_side", 0)), 0, 1)
+    var maxhp0: int = maxi(1, int(d0.get("hp", 0)) + _lan_loadout_bonus(0, "max_hp"))
+    var maxhp1: int = maxi(1, int(d1.get("hp", 1)) + _lan_loadout_bonus(1, "max_hp"))
     _state = {
         "mode": "lan", "heroes": [h0, h1],
         "names": [str(_lan_config.get("host_name", "房主")), str(_lan_config.get("guest_name", "客人"))],
         "faces": [str(d0.get("face", "")), str(d1.get("face", ""))],
         "enemy_id": "", "background": "res://assets/art/backgrounds/battle_bamboo.png",
-        "active": 0, "round": 0,
-        "hp": [int(d0.get("hp", 0)), int(d1.get("hp", 0))],
-        "max_hp": [int(d0.get("hp", 1)), int(d1.get("hp", 1))],
+        "active": fs, "round": 1, "first_side": fs,
+        "hp": [maxhp0, maxhp1],
+        "max_hp": [maxhp0, maxhp1],
         "block": [0, 0], "qi": [0, 0], "max_qi": [int(d0.get("qi", 3)), int(d1.get("qi", 3))],
         "statuses": [_empty_status(), _empty_status()],
         "hands": [[], []], "draw_pile": [[], []], "discard_pile": [[], []], "exhaust_pile": [[], []],
         "enemy_intent": {}, "winner": -1, "pill_used_this_turn": false,
+        "pill_used_this_turn_sides": [false, false],
+        "pill_bags": [_lan_loadout_pills(0), _lan_loadout_pills(1)],
         "first_sword_used": [false, false], "first_block_used": [false, false], "first_pill_used": [false, false],
         "cards_played_this_turn": [0, 0], "types_played_this_turn": [{}, {}],
-        "hand_counts": [0, 0], "log": ["—— 同袍论剑 · 等待战局 ——"]
+        "hand_counts": [0, 0], "log": ["—— 同袍论剑 · 三骰定先手 ——"],
+        "metas": [_lan_loadout_bonuses(0), _lan_loadout_bonuses(1)],
+        "meta": _lan_loadout_bonuses(0),
     }
+
+
+func _lan_loadout(side: int) -> Dictionary:
+    var key := "host_loadout" if side == 0 else "guest_loadout"
+    var raw: Variant = _lan_config.get(key, {})
+    if typeof(raw) == TYPE_DICTIONARY:
+        return raw as Dictionary
+    return {}
+
+
+func _lan_loadout_bonuses(side: int) -> Dictionary:
+    var raw: Variant = _lan_loadout(side).get("bonuses", {})
+    if typeof(raw) == TYPE_DICTIONARY:
+        return (raw as Dictionary).duplicate(true)
+    return {}
+
+
+func _lan_loadout_bonus(side: int, key: String) -> int:
+    return int(_lan_loadout_bonuses(side).get(key, 0))
+
+
+func _lan_loadout_pills(side: int) -> Array:
+    var raw: Variant = _lan_loadout(side).get("pills", [])
+    if typeof(raw) == TYPE_ARRAY:
+        return (raw as Array).duplicate(true)
+    return []
+
+
+func _open_lan_dice_panel() -> void:
+    if not _is_lan or _lan_dice_panel != null:
+        return
+    var hd: Variant = _lan_config.get("host_dice", [1, 1, 1])
+    var gd: Variant = _lan_config.get("guest_dice", [1, 1, 1])
+    var p: Control = load("res://scripts/ui/lan_dice_panel.gd").new()
+    p.set("app", app)
+    p.set("host_name", str(_lan_config.get("host_name", "房主")))
+    p.set("guest_name", str(_lan_config.get("guest_name", "客人")))
+    p.set("host_dice", (hd as Array).duplicate() if typeof(hd) == TYPE_ARRAY else [1, 1, 1])
+    p.set("guest_dice", (gd as Array).duplicate() if typeof(gd) == TYPE_ARRAY else [1, 1, 1])
+    p.set("first_side", clampi(int(_lan_config.get("first_side", 0)), 0, 1))
+    p.set("local_side", _local_side)
+    p.connect("confirmed", _on_lan_dice_confirmed)
+    _lan_dice_panel = p
+    app.open_modal(p)
+
+
+func _on_lan_dice_confirmed() -> void:
+    if _lan_started or not _is_lan:
+        return
+    _lan_started = true
+    _lan_dice_panel = null
+    if _is_host:
+        _bm = BattleModel.new()
+        _bm.setup({
+            "mode": "lan",
+            "hero_id": str(_lan_config.get("host_hero", "mo")),
+            "player_name": str(_lan_config.get("host_name", "房主")),
+            "opp_hero_id": str(_lan_config.get("guest_hero", "su")),
+            "opp_name": str(_lan_config.get("guest_name", "客人")),
+            "first_side": clampi(int(_lan_config.get("first_side", 0)), 0, 1),
+            "host_loadout": _lan_loadout(0),
+            "guest_loadout": _lan_loadout(1),
+        })
+        _state = _bm.state
+        _refresh()
+        call_deferred("_host_send_initial")
+    else:
+        _refresh()
+        if not _guest_state_ready:
+            call_deferred("_start_requesting_state")
 
 func _empty_status() -> Dictionary:
     return {"strength": 0, "poison": 0, "vulnerable": 0, "weak": 0, "regen": 0, "stun": 0}
@@ -447,8 +513,54 @@ func _can_afford(entry: Dictionary) -> bool:
         return false
     return int(c.get("cost", 0)) <= int(_state.get("qi", [0, 0])[_local_side])
 
+func _local_pill_bag() -> Array:
+    var bags: Variant = _state.get("pill_bags", [])
+    if typeof(bags) == TYPE_ARRAY and (bags as Array).size() > _local_side:
+        var b: Variant = (bags as Array)[_local_side]
+        if typeof(b) == TYPE_ARRAY:
+            return b as Array
+    return []
+
+
+func _pill_used_this_turn() -> bool:
+    if _is_lan:
+        var flags: Variant = _state.get("pill_used_this_turn_sides", [false, false])
+        if typeof(flags) == TYPE_ARRAY and (flags as Array).size() > _local_side:
+            return bool((flags as Array)[_local_side])
+        return false
+    return bool(_state.get("pill_used_this_turn", false))
+
+
+## 客人本地丹囊与房主权威 state 对齐：收到状态后，离场的丹药 = 自己刚才服下的，扣本地丹囊。
+func _reconcile_lan_guest_pills(new_state: Dictionary) -> void:
+    if not _is_lan or _is_host:
+        return
+    var old_bags: Variant = _state.get("pill_bags", [])
+    var new_bags: Variant = new_state.get("pill_bags", [])
+    if typeof(old_bags) != TYPE_ARRAY or typeof(new_bags) != TYPE_ARRAY:
+        return
+    if (old_bags as Array).size() <= 1 or (new_bags as Array).size() <= 1:
+        return
+    var old_arr: Variant = (old_bags as Array)[1]
+    var new_arr: Variant = (new_bags as Array)[1]
+    if typeof(old_arr) != TYPE_ARRAY or typeof(new_arr) != TYPE_ARRAY:
+        return
+    var new_uids: Dictionary = {}
+    for raw_e in (new_arr as Array):
+        if typeof(raw_e) == TYPE_DICTIONARY:
+            new_uids[str((raw_e as Dictionary).get("uid", ""))] = true
+    for raw_e in (old_arr as Array):
+        if typeof(raw_e) != TYPE_DICTIONARY:
+            continue
+        var uid := str((raw_e as Dictionary).get("uid", ""))
+        if uid != "" and not new_uids.has(uid):
+            GameState.consume_pill(uid)
+
+
 func _local_can_act() -> bool:
     if _state.is_empty():
+        return false
+    if _is_lan and not _lan_started:
         return false
     if int(_state.get("winner", -1)) != -1 or _result_shown:
         return false
@@ -678,21 +790,17 @@ func _refresh_controls() -> void:
     _play_btn.disabled = not can_play
     _play_btn.text = "出 牌" if not sel_entry.is_empty() else "选择手牌"
     _surrender_btn.disabled = _result_shown or _busy or _waiting_for_host or _waiting_initial
-    if _is_lan:
-        _pill_btn.visible = false
-        _pill_note.visible = true
+    _pill_note.visible = false
+    _pill_btn.visible = true
+    var pc := _local_pill_bag().size() if _is_lan else GameState.get_pill_count()
+    var used := _pill_used_this_turn()
+    _pill_btn.disabled = (not can_act) or used or pc <= 0
+    if used:
+        _pill_btn.text = "丹囊 · 已服丹"
+    elif pc <= 0:
+        _pill_btn.text = "丹 囊 · 空"
     else:
-        _pill_note.visible = false
-        _pill_btn.visible = true
-        var pc := GameState.get_pill_count()
-        var used := bool(_state.get("pill_used_this_turn", false))
-        _pill_btn.disabled = (not can_act) or used or pc <= 0
-        if used:
-            _pill_btn.text = "丹囊 · 已服丹"
-        elif pc <= 0:
-            _pill_btn.text = "丹 囊 · 空"
-        else:
-            _pill_btn.text = "丹 囊 · %d 枚" % pc
+        _pill_btn.text = "丹 囊 · %d 枚" % pc
     var piles: Array = _state.get("draw_pile", [[], []])
     var discs: Array = _state.get("discard_pile", [[], []])
     var exhs: Array = _state.get("exhaust_pile", [[], []])
@@ -867,18 +975,16 @@ func _try_play_selected() -> void:
         _ai_play(uid)
 
 func _on_pill_pressed() -> void:
-    if _is_lan:
-        return
     if _result_shown or int(_state.get("winner", -1)) != -1:
         return
     if not _local_can_act():
         _explain_cant_act()
         return
-    if bool(_state.get("pill_used_this_turn", false)):
+    if _pill_used_this_turn():
         app.toast("本回合已服用过丹药。", "info", 1.4)
         Audio.play_sfx("error")
         return
-    var pills: Array = GameState.get_pills()
+    var pills: Array = _local_pill_bag().duplicate(true) if _is_lan else GameState.get_pills()
     if pills.is_empty():
         app.toast("丹囊空空，可去百草丹房炼几枚丹药。", "info", 2.0)
         return
@@ -948,7 +1054,10 @@ func _open_pill_drawer(pills: Array) -> void:
 
 func _on_pill_chosen(entry: Dictionary) -> void:
     app.close_modal(false)
-    _ai_use_pill(entry)
+    if _is_lan:
+        _lan_use_pill(entry)
+    else:
+        _ai_use_pill(entry)
 
 func _ai_use_pill(entry: Dictionary) -> void:
     if _is_lan:
@@ -970,6 +1079,31 @@ func _ai_use_pill(entry: Dictionary) -> void:
     GameState.consume_pill(uid)
     await _commit_state(res.state, res.events)
     _after_commit()
+
+func _lan_use_pill(entry: Dictionary) -> void:
+    if _busy or not _local_can_act():
+        _explain_cant_act()
+        return
+    var uid := str(entry.get("uid", ""))
+    if uid == "":
+        return
+    if not _is_host:
+        _guest_send_action({"type": "use_pill", "uid": uid})
+        return
+    _busy = true
+    _refresh_controls()
+    _refresh_prompt()
+    var res: Dictionary = _bm.use_pill(uid, "", 0, 0)
+    if not res.get("ok", false):
+        _busy = false
+        app.toast(str(res.get("error", "丹药无法服用")), "warn")
+        Audio.play_sfx("error")
+        _refresh()
+        return
+    GameState.consume_pill(uid)
+    _broadcast_state(_bm.get_public_state(1), res.get("events", []), "")
+    await _commit_state(res.state, res.events)
+    _after_host_commit()
 
 func _on_end_turn_pressed() -> void:
     if not _local_can_act():
@@ -1275,7 +1409,9 @@ func _drain_incoming_queue() -> void:
             _busy = false
             _refresh()
         else:
+            _reconcile_lan_guest_pills(st)
             await _commit_state(st, evs)
+            _guest_state_ready = true
         if tmsg != "":
             app.toast(tmsg, "warn", 1.6)
         if int(_state.get("winner", -1)) != -1 and not _result_shown:
@@ -1321,6 +1457,8 @@ func _on_remote_action(action: Dictionary) -> void:
         return
     var typ := str(action.get("type", ""))
     if typ == "request_state":
+        if _bm == null:
+            return
         _broadcast_state(_bm.get_public_state(1), [], "")
         return
     _remote_queue.append(action.duplicate(true))
@@ -1365,6 +1503,8 @@ func _handle_remote_action(action: Dictionary) -> void:
         res = _bm.play_card(str(action.get("uid", "")))
     elif typ == "end_turn":
         res = _bm.end_turn()
+    elif typ == "use_pill":
+        res = _bm.use_pill(str(action.get("uid", "")), "", 0, 1)
     else:
         _broadcast_state(_bm.get_public_state(1), [], "无法识别的操作。")
         return
