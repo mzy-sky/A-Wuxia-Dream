@@ -160,7 +160,7 @@ Windows 端用鼠标/键盘；Android 端直接**点按**（触屏会映射为�
 | **援手助战** | **援手回礼** |
 | ![援手](screenshots/34_helper_battle.png) | ![援手回礼](screenshots/36_helper_reward.png) |
 
-更多截图见 [`screenshots/`](screenshots/)（37 张，总览 [`00_overview_v11.png`](screenshots/00_overview_v11.png)）：标题、选角、落雁镇、悬赏榜、战斗、奖励、炼丹、闭关、图鉴、联机、终幕、指引、设置，以及百炼工坊、江湖商肆、秘境选择/剧场、奇遇对话/抉择、掷骰、事件对战、援手/援手奖励。
+更多截图见 [`screenshots/`](screenshots/)（40 张，总览 [`00_overview_v11.png`](screenshots/00_overview_v11.png)）：标题、选角、落雁镇、悬赏榜、战斗、奖励、炼丹、闭关、图鉴、联机、终幕、指引、设置，以及百炼工坊、江湖商肆、秘境选择/剧场、奇遇对话/抉择、掷骰、事件对战、援手/援手奖励；**v2.0 新图**：三骰定先手（38）、同袍房间（39）、联机战斗（40）。
 
 ---
 
