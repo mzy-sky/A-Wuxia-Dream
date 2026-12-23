@@ -32,7 +32,7 @@
 
 《一个武侠梦》是一部原创 2D 像素武侠卡牌对战游戏。三名命格、三十六张武学卡牌、六位悬赏、九处穴窍、四十五桩奇遇、五处只在周四开启的秘境，再加一条通向登仙的修炼长路和无尽的周目。**Windows 与 Android 双端同源，Godot 4.8 + GDScript，MIT 开源。**
 
-> 读完整的江湖故事：[**《一个武侠梦》· 一场不愿醒的江湖**](docs/INTRODUCTION.md)（含 1440×360 封面）。
+> 读完整的江湖故事：[**《一个武侠梦》· 一场不愿醒的江湖**](docs/INTRODUCTION.md)。
 
 ### 开源与联动
 
@@ -46,8 +46,8 @@
 
 | 方式 | 说明 |
 |---|---|
-| **Windows 成品** | [下载 A-Wuxia-Dream_v2.0.0_Windows_x64.exe](<https://github.com/mzy-sky/A-Wuxia-Dream/releases/download/v2.0.0/A-Wuxia-Dream_v2.0.0_Windows_x64.exe>)（Windows x64，单文件约 110 MB，内嵌全部资源；无需安装 Godot）。**单端分发只需发这一个 exe。** |
-| **Android 成品** | [下载 A-Wuxia-Dream_v2.0.0_Android_arm64.apk](<https://github.com/mzy-sky/A-Wuxia-Dream/releases/download/v2.0.0/A-Wuxia-Dream_v2.0.0_Android_arm64.apk>)（Android 7.0+ / arm64-v8a，约 35.7 MiB，横屏，已签名 v2/v3）。**单端分发只需发这一个 APK。** |
+| **Windows 成品** | [下载 A-Wuxia-Dream_v2.0.0_Windows_x64.exe](<https://github.com/mzy-sky/A-Wuxia-Dream/releases/download/v2.0.0/A-Wuxia-Dream_v2.0.0_Windows_x64.exe>)（Windows x64，单文件约 110 MB，内嵌全部资源；无需安装 Godot）。|
+| **Android 成品** | [下载 A-Wuxia-Dream_v2.0.0_Android_arm64.apk](<https://github.com/mzy-sky/A-Wuxia-Dream/releases/download/v2.0.0/A-Wuxia-Dream_v2.0.0_Android_arm64.apk>)（Android 7.0+ / arm64-v8a，约 35.7 MiB，横屏，已签名 v2/v3）。|
 | **双端发布包** | [下载 A-Wuxia-Dream_v2.0.0_dual_release.zip](<https://github.com/mzy-sky/A-Wuxia-Dream/releases/download/v2.0.0/A-Wuxia-Dream_v2.0.0_dual_release.zip>)：Windows exe + Android APK + 40 张截图 + 文档 + 许可 + SHA-256 校验和。 |
 | **从源码运行** | `git clone https://github.com/mzy-sky/A-Wuxia-Dream.git` → 用 Godot 4.8 导入 `project.godot` 按 F5；Windows 可双击 `run_game.bat`（读取 `GODOT` 环境变量或 PATH 里的 godot）。 |
 | **全部发行** | [GitHub Releases](https://github.com/mzy-sky/A-Wuxia-Dream/releases) · [v2.0.0 发布说明](docs/RELEASE_NOTES_v2.0.0.md) |
